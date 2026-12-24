@@ -1,6 +1,8 @@
 //! Extracted files on their way to the disk: written under a temporary name, put in place when whole, never outside of
 //! the folder they belong to, and nothing overwritten that the user did not agree to.
 
+#![allow(deprecated)] // filetime points to functions of a newer standard library than this needs
+
 use crate::text::{mail_name, safe_path};
 use crate::types::*;
 use crate::volumes::disk_error;

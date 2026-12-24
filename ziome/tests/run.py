@@ -5,7 +5,7 @@ From lumiZip's tests/run.py (MIT, Copyright (c) 2026 Youngje Ahn), with paths an
     python -I tests/run.py [--big] [name ...]
 
 Work files go to out/test. --big adds a file over 4 GB (ZIP64; needs 10 GB of disk)."""
-import bz2, concurrent.futures, hashlib, io, json, os, random, shutil, struct, subprocess, sys, tarfile, zipfile, zlib
+import bz2, concurrent.futures, hashlib, io, json, os, random, re, shutil, struct, subprocess, sys, tarfile, zipfile, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,7 +13,10 @@ EXE = Path(os.environ.get('ENGINETEST') or ROOT / 'target' / 'release' / ('engin
 WORK = ROOT / 'out' / 'test'
 SEVEN = Path(r'C:\Program Files\7-Zip\7z.exe') if os.name == 'nt' else Path(shutil.which('7z') or '/none')
 BZ = Path(r'C:\Program Files\Bandizip\bz.exe')
-SEVEN_OLD = SEVEN.exists() and b'7-Zip 2' in (out := subprocess.run([str(SEVEN)], capture_output=True).stdout) and int(out.split(b'7-Zip ')[1][:2]) < 24
+SEVEN_VERSION = int((re.search(rb'7-Zip\D*(?:\[64\] )?(\d+)\.', subprocess.run([str(SEVEN)], capture_output=True).stdout) or [0, 0])[1]) if SEVEN.exists() else 0
+SEVEN_OLD = SEVEN_VERSION < 24
+if SEVEN_VERSION < 21:  # the old p7zip reads passwords in other letters
+    SEVEN = Path('/none')
 sys.stdout.reconfigure(encoding='utf-8')
 TESTS = []
 

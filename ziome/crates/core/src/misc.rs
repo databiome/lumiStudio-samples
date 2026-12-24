@@ -194,6 +194,11 @@ pub struct Rar {
     /// the password has opened something: what it does not open has another one
     known: std::sync::atomic::AtomicBool,
 }
+// UnRAR's source uses the registry and the old random numbers without telling the linker
+#[cfg(windows)]
+#[link(name = "advapi32")]
+extern "system" {}
+
 /// UnRAR takes a password in the letters of the system: UTF-8 once the locale says so, on Windows its code page.
 fn rar_password(p: &str) -> Vec<u8> {
     #[cfg(unix)]
