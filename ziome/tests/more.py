@@ -47,6 +47,8 @@ def seven_locked(d):
     run('extract', d / 'a.7z', d / 'out', '--password=비밀 pw')
     assert snapshot(d / 'src') == snapshot(d / 'out')
     seven('t', '-p비밀 pw', d / 'a.7z')
+    if not SEVEN.exists():
+        return
     seven('a', '-ptheirs', '-m0=PPMd', d / 'b.7z', d / 'src' / 'data')
     run('test', d / 'b.7z', '--password=theirs')
     run('test', d / 'b.7z', '--password=wrong', ok=2)

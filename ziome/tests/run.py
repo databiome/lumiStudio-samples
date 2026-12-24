@@ -109,7 +109,9 @@ def round_trip(d, archive, *options, bandizip=(), dates=True):
         assert int(os.path.getmtime(d / 'out/photo.jpg')) == 1700000000, 'dates differ'
     if bandizip is not None:
         bz('t', *bandizip, main)
-        if main.suffix == '.zip' and not (SEVEN_OLD and '--zstd=1' in options):
+        # on Windows 7-Zip knows only passwords the system's code page has
+        strange = os.name == 'nt' and __import__('locale').getencoding() != 'cp949' and not ''.join(bandizip).isascii()
+        if main.suffix == '.zip' and not strange and not (SEVEN_OLD and '--zstd=1' in options):
             seven('t', *[p.replace('-p:', '-p') for p in bandizip], main)
     return main
 

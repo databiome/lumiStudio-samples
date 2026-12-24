@@ -604,13 +604,13 @@ pub fn copy_file(from: &Path, to: &Path, job: &Job) -> Result<()> {
     let meta = f.metadata()?;
     job.start(meta.len());
     volumes::write_whole(to, 0, job, |mut out| {
-        pump(&mut f, &mut out, job, &mut crc32fast::Hasher::new())?;
-        if let Ok(t) = meta.modified() {
-            let _ = out.set_modified(t);
-        }
-        Ok(())
+        pump(&mut f, &mut out, job, &mut crc32fast::Hasher::new()).map(|_| ())
     })?;
+    // the mark first: writing it changes the time
     crate::disk::copy_mark(from, to);
+    if let (Ok(t), Ok(f)) = (meta.modified(), File::options().write(true).open(to)) {
+        let _ = f.set_modified(t);
+    }
     Ok(())
 }
 

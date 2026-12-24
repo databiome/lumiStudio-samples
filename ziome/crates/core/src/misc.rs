@@ -215,10 +215,7 @@ fn rar_password(p: &str) -> Vec<u8> {
     }
     #[cfg(windows)]
     {
-        extern "system" {
-            fn GetACP() -> u32;
-        }
-        text::encode(p, unsafe { GetACP() }).unwrap_or_else(|| p.into())
+        text::encode(p, text::system_page()).unwrap_or_else(|| p.into())
     }
 }
 fn rar_error(e: unrar::error::UnrarError, locked: bool) -> Error {

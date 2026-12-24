@@ -43,6 +43,19 @@ pub fn decode(bytes: &[u8], page: u32) -> String {
     }
 }
 
+/// The code page old programs use on this computer.
+pub fn system_page() -> u32 {
+    #[cfg(windows)]
+    {
+        extern "system" {
+            fn GetACP() -> u32;
+        }
+        unsafe { GetACP() }
+    }
+    #[cfg(not(windows))]
+    65001
+}
+
 /// None: the page has no such letters
 pub fn encode(text: &str, page: u32) -> Option<Vec<u8>> {
     let (bytes, _, failed) = encoding(page)?.encode(text);

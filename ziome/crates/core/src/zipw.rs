@@ -484,7 +484,9 @@ impl ZipWriter {
 fn lock(password: &str) -> Result<(ZipAes, Vec<u8>)> {
     let mut head = vec![0u8; salt_size(3)];
     getrandom::fill(&mut head).map_err(|e| Error::Problem(e.to_string()))?;
-    let state = ZipAes::new(password.as_bytes(), &head, 3);
+    // the format does not say which bytes a Korean password is: those the other programs on this computer use
+    let bytes = if text::system_page() == 949 { text::encode(password, 949) } else { None };
+    let state = ZipAes::new(&bytes.unwrap_or_else(|| password.into()), &head, 3);
     head.extend(state.verifier);
     Ok((state, head))
 }
