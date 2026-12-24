@@ -25,7 +25,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: windows, target: x86_64-pc-windows-msvc, bundles: nsis }
-          - { os: macos-latest, name: macos, target: universal-apple-darwin, bundles: 'app,dmg' }
+          - { os: macos-15-intel, name: macos, target: universal-apple-darwin, bundles: 'app,dmg' }
           - { os: ubuntu-22.04, name: linux, target: x86_64-unknown-linux-gnu, bundles: 'deb,appimage' }
     runs-on: ${{ matrix.os }}
     steps:
@@ -71,6 +71,21 @@ jobs:
       - name: Program
         run: npx --yes @tauri-apps/cli@2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
         env: { TAURI_APP_PATH: app }
+      # the window itself: started as Explorer's menu starts it, the page has to come up and have the engine work
+      - name: Window
+        run: |
+          b=target/${{ matrix.target }}/release
+          case ${{ matrix.name }} in
+            windows) app=$b/Ziome.exe; cli=target/release/ziome-cli.exe;;
+            macos) app=$b/bundle/macos/Ziome.app/Contents/MacOS/Ziome; cli=target/release/ziome-cli;;
+            linux) app="xvfb-run -a $b/Ziome"; cli=target/release/ziome-cli;;
+          esac
+          mkdir -p out/window && echo hello > 'out/window/한글 파일.txt' && echo more > out/window/b.txt
+          $cli c out/window/test.zip 'out/window/한글 파일.txt' out/window/b.txt
+          $app --extract out/window/test.zip &
+          for i in $(seq 60); do sleep 1; [ -f 'out/window/test/한글 파일.txt' ] && break; done
+          kill %1 2>/dev/null || true
+          cat 'out/window/test/한글 파일.txt' && echo "window works after ${i}s"
       - name: Gather
         run: |
           mkdir -p out/release
