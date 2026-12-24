@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>ko</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>ZIP 압축 파일</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeIconFile</key><string>zip.icns</string>
+      <key>CFBundleTypeExtensions</key><array><string>zip</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>압축 파일</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeIconFile</key><string>zip.icns</string>
+      <key>CFBundleTypeExtensions</key><array><string>7z</string><string>rar</string><string>alz</string><string>egg</string><string>tar</string><string>tgz</string><string>gz</string><string>txz</string><string>xz</string><string>tzst</string><string>zst</string><string>tbz</string><string>bz2</string><string>cab</string></array>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -1,0 +1,5 @@
+target/
+out/
+app/bin/*
+app/gen/
+__pycache__/

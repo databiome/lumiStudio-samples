@@ -1,0 +1,93 @@
+name: Ziome
+on:
+  push:
+    branches: [ziome]
+    tags: ['ziome-v*']
+    paths: ['ziome/**', '.github/workflows/ziome.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: ziome
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, target: x86_64-pc-windows-msvc, bundles: nsis }
+          - { os: macos-latest, name: macos, target: universal-apple-darwin, bundles: 'app,dmg' }
+          - { os: ubuntu-22.04, name: linux, target: x86_64-unknown-linux-gnu, bundles: 'deb,appimage' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ "${{ matrix.name }}" = macos ]; then rustup target add x86_64-apple-darwin aarch64-apple-darwin; fi
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ziome }
+      - name: Libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf p7zip-full genisoimage rpm
+      - name: Engine and command line
+        run: |
+          mkdir -p app/bin
+          if [ "${{ matrix.name }}" = macos ]; then
+            for t in x86_64-apple-darwin aarch64-apple-darwin; do
+              cargo build --release --locked -p ziome-cli --target $t
+              cp target/$t/release/ziome-cli app/bin/ziome-cli-$t
+            done
+            lipo -create -output app/bin/ziome-cli-universal-apple-darwin app/bin/ziome-cli-*-apple-darwin
+            mkdir -p target/release
+            cp target/$(rustc -vV | sed -n 's/host: //p')/release/{ziome-cli,enginetest} target/release/
+          else
+            cargo build --release --locked -p ziome-cli
+            x=; [ "${{ matrix.name }}" = windows ] && x=.exe
+            cp target/release/ziome-cli$x app/bin/ziome-cli-${{ matrix.target }}$x
+          fi
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.14' }
+      - name: Tests
+        env: { TZ: Asia/Seoul, PYTHONUTF8: '1' }
+        run: |
+          if [ "${{ matrix.name }}" = windows ]; then unset TZ; powershell -Command "Set-TimeZone -Id 'Korea Standard Time'"; fi
+          python -I tests/run.py
+          python tests/more.py
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Program
+        run: npx --yes @tauri-apps/cli@2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        env: { TAURI_APP_PATH: app }
+      - name: Gather
+        run: |
+          mkdir -p out/release
+          b=target/${{ matrix.target }}/release/bundle
+          cp $b/nsis/*.exe $b/dmg/*.dmg $b/deb/*.deb $b/appimage/*.AppImage out/release/ 2>/dev/null || true
+          ls -la out/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ziome-${{ matrix.name }}
+          path: ziome/out/release/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/ziome-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - name: Release
+        working-directory: ${{ github.workspace }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Ziome ${GITHUB_REF_NAME#ziome-v}" --generate-notes

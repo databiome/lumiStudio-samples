@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3f1"/></linearGradient></defs>
+<path d="M236 64H656L832 240V916Q832 960 788 960H236Q192 960 192 916V108Q192 64 236 64Z" fill="url(#p)" stroke="#b9c6c1" stroke-width="16" stroke-linejoin="round"/>
+<path d="M656 64V196Q656 240 700 240H832Z" fill="#d5dfdb"/>
+<rect x="391.0" y="88.0" width="118" height="48" rx="24.0" fill="#0f7a5b"/><rect x="515.0" y="162.0" width="118" height="48" rx="24.0" fill="#0f7a5b"/><rect x="391.0" y="236.0" width="118" height="48" rx="24.0" fill="#0f7a5b"/><rect x="515.0" y="310.0" width="118" height="48" rx="24.0" fill="#0f7a5b"/><rect x="391.0" y="384.0" width="118" height="48" rx="24.0" fill="#0f7a5b"/><path d="M512 454C688.7 520.0 670.1 688.0 512 754C353.9 688.0 335.3 520.0 512 454Z" fill="#0f7a5b"/><path d="M512 514.0V694.0M512 616.0L562.22 580.0M512 616.0L461.78 580.0M512 664.0L562.22 628.0M512 664.0L461.78 628.0" stroke="#ffffff" stroke-width="15.0" stroke-linecap="round" fill="none"/>
+</svg>

@@ -1,0 +1,142 @@
+{
+ "azo.egg": {
+  "azo_fix.sys": "3a151d5e99db53bd84d824a55f0f998386bb2128a073f495a98695fd2aa3c610"
+ },
+ "azo_pe.egg": {
+  "hello.sys": "27c1011407da6a275d3d2d9dafc121f6dfcb5961fed9e8c588704de9ed3dfa36"
+ },
+ "lzma5.egg": {
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "precompressed.gz": "07ec682eb8d41b54afe790caa15773059968ff0befb3b090ef96a57856980f98",
+  "prog.sys": "a94e58afa385e60d53d5920852dff86ba296f34b25b12a7e9c8b3a6de4d71132",
+  "random.bin": "c7caf0d1f590099d235bdd36c659a428e9f7780ccf4ee44128b1150884f45e33",
+  "text.txt": "b2a9316bdcae0fd397a8430e94a6294a4ea720c4faf9e1f77d4e4e30787ba6ac"
+ },
+ "optimal5.egg": {
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "precompressed.gz": "07ec682eb8d41b54afe790caa15773059968ff0befb3b090ef96a57856980f98",
+  "prog.sys": "a94e58afa385e60d53d5920852dff86ba296f34b25b12a7e9c8b3a6de4d71132",
+  "random.bin": "c7caf0d1f590099d235bdd36c659a428e9f7780ccf4ee44128b1150884f45e33",
+  "text.txt": "b2a9316bdcae0fd397a8430e94a6294a4ea720c4faf9e1f77d4e4e30787ba6ac"
+ },
+ "solid.egg": {
+  "a": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "hello.txt": "b47cc0f104b62d4c7c30bcd68fd8e67613e287dc4ad8c310ef10cbadea9c4380",
+  "lorem.txt": "a648617fed43e7754bfdccfe1c1efe5215f7ce803e86a68e637797511cc699d3",
+  "random.bin": "b39e2a5f89ef0060a0340d92537a5513cacabdaca04060350e6c64c8914e2e0e"
+ },
+ "bzip2_big.egg": {
+  "huge.txt": "2e265b7c9965800ae664e5dec4123d6e2c0f647378117739201b9b9ac03eed80"
+ },
+ "normal.egg": {
+  "binary.bin": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "euckr_content.txt": "77bc237fbcc49c3138cc308632aa91e57efeffa535a988adbfac2f48bf0d9472",
+  "hello.txt": "d18ec9260c5c6902d8fc74c07cc092f45a2c4e6074e4a5b3cdeaf760eb96e7ce",
+  "large.txt": "176933d71d6ef16903b2ee4f61947af12fa8c4c450d747e4569a9bcf9267da53",
+  "repeated.txt": "1cec0d613b135373d084c68685b7476fb7c0d7f5caa28f35946ea6d302ba9225",
+  "subdir": null,
+  "subdir/inner.txt": "347c0d7c9a1ff5d5e1710b05dc385dea8651892de493ae0f7eade2e93e8b0c0e",
+  "subdir/nested": null,
+  "subdir/nested/deep.txt": "66c77c742ffe88ea0fa1e085e32b20de9f0cfd763ebdb08d27df20e6a4bb1090",
+  "뷁테스트.txt": "696f6644df6b920646bf3e92745923109d0cfc8ad470818dde56176179408090",
+  "한글파일.txt": "0442367f9479d95a35b91a6b80ac5f7ffc199aa91f29855b6a012070dc97af08"
+ },
+ "enc_aes256.egg": {
+  "a.txt": "b2a9316bdcae0fd397a8430e94a6294a4ea720c4faf9e1f77d4e4e30787ba6ac",
+  "b.bin": "f97a9576c02fa95055ddca8bf384caf3fbcb229bb78d0d782a322a558712f2eb"
+ },
+ "enc_zip20.egg": {
+  "a.txt": "b2a9316bdcae0fd397a8430e94a6294a4ea720c4faf9e1f77d4e4e30787ba6ac",
+  "b.bin": "f97a9576c02fa95055ddca8bf384caf3fbcb229bb78d0d782a322a558712f2eb"
+ },
+ "enc_lea_bzip2.egg": {
+  "text.txt": "f347c6956986bb5e2616fd001f81f0fe7d4fcbf68456613b4ed6a2641d29b82a"
+ },
+ "lea256.egg": {
+  "binary.bin": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "euckr_content.txt": "77bc237fbcc49c3138cc308632aa91e57efeffa535a988adbfac2f48bf0d9472",
+  "hello.txt": "d18ec9260c5c6902d8fc74c07cc092f45a2c4e6074e4a5b3cdeaf760eb96e7ce",
+  "large.txt": "176933d71d6ef16903b2ee4f61947af12fa8c4c450d747e4569a9bcf9267da53",
+  "repeated.txt": "1cec0d613b135373d084c68685b7476fb7c0d7f5caa28f35946ea6d302ba9225",
+  "subdir": null,
+  "subdir/inner.txt": "347c0d7c9a1ff5d5e1710b05dc385dea8651892de493ae0f7eade2e93e8b0c0e",
+  "subdir/nested": null,
+  "subdir/nested/deep.txt": "66c77c742ffe88ea0fa1e085e32b20de9f0cfd763ebdb08d27df20e6a4bb1090",
+  "뷁테스트.txt": "696f6644df6b920646bf3e92745923109d0cfc8ad470818dde56176179408090",
+  "한글파일.txt": "0442367f9479d95a35b91a6b80ac5f7ffc199aa91f29855b6a012070dc97af08"
+ },
+ "oversized_encrypt_aes128.egg": {
+  "fix.txt": "078fa5820004de276c46658cb1efb4c875a60e9ca6f6ff2286b10d65866e03ed"
+ },
+ "posix.egg": {
+  "hello.txt": "d0c9ba1ab46629f545d27c6ba9e8a46a5b749bcbdf2a1e4f2bcc9034ecbc6ce5",
+  "mydir": null,
+  "mydir/inner.txt": "5ecbcc8b83ddfe8e794188ba6244d7a870a2c7e0506051d8f117b2489970003e",
+  "notes.txt": "fcbcbd866b83da12bf48524feddcf13626177b2d384a0c3b0bc46bf6213fca78"
+ },
+ "empty_noblock.egg": {
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "split_store.vol1.egg": {
+  "part0.bin": "3ba3301ad7d5a00023d4d6ec9a2f7d39613506d8922804d2cae937d988f9a83c",
+  "part1.bin": "271ac443727532e09cd980e1e47110b7441c0831c4c298ebc1dda9aeea21deee",
+  "part2.bin": "1c481d91083937d55216665318550b57ee59a69ee7ce4be4337a8a7d06583eab",
+  "part3.bin": "85093c5cbe8b0b76a791b44d2d224a821757b1e68f5529f66262dda3392f1ae5"
+ },
+ "normal.alz": {
+  "binary.bin": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "euckr_content.txt": "77bc237fbcc49c3138cc308632aa91e57efeffa535a988adbfac2f48bf0d9472",
+  "hello.txt": "d18ec9260c5c6902d8fc74c07cc092f45a2c4e6074e4a5b3cdeaf760eb96e7ce",
+  "large.txt": "176933d71d6ef16903b2ee4f61947af12fa8c4c450d747e4569a9bcf9267da53",
+  "repeated.txt": "1cec0d613b135373d084c68685b7476fb7c0d7f5caa28f35946ea6d302ba9225",
+  "subdir": null,
+  "subdir/inner.txt": "347c0d7c9a1ff5d5e1710b05dc385dea8651892de493ae0f7eade2e93e8b0c0e",
+  "subdir/nested": null,
+  "subdir/nested/deep.txt": "66c77c742ffe88ea0fa1e085e32b20de9f0cfd763ebdb08d27df20e6a4bb1090",
+  "뷁테스트.txt": "696f6644df6b920646bf3e92745923109d0cfc8ad470818dde56176179408090",
+  "한글파일.txt": "0442367f9479d95a35b91a6b80ac5f7ffc199aa91f29855b6a012070dc97af08"
+ },
+ "bzip2_dlz.alz": {
+  "text.txt": "f347c6956986bb5e2616fd001f81f0fe7d4fcbf68456613b4ed6a2641d29b82a"
+ },
+ "bzip2.alz": {
+  "a.txt": "fa80a13de5c796b12cd4689588599fc15d85540369114d3cafff16edfed42f27",
+  "b.txt": "388048314e46e0249d96324a220754c01c1c728821fbabb1bf88f7314bd2dea5"
+ },
+ "dir_tree.alz": {
+  "work": null,
+  "work/tree": null,
+  "work/tree/empty_folder": null,
+  "work/tree/sub": null,
+  "work/tree/sub/deeper": null,
+  "work/tree/sub/deeper/deepest": null,
+  "work/tree/sub/deeper/deepest/three.txt": "03c29cb7bd343b7281e59b3b64cf552a733272381841232baa063358e3de7c12",
+  "work/tree/sub/deeper/two.txt": "04d0ef58d049b7a6620aa4ead8455d7c3613568c9d136a60e1afe898783dadae",
+  "work/tree/sub/one.txt": "84d80ad6c9d14e2373568ddfc660a1bb4337355a2efaaaa0abbdce32091a2f64",
+  "work/tree/top.txt": "33685921186a8fed52c9db4ea189ae5c1c755f5f148c9af16485362b5cef0163"
+ },
+ "enc_deflate.alz": {
+  "a.txt": "b2a9316bdcae0fd397a8430e94a6294a4ea720c4faf9e1f77d4e4e30787ba6ac",
+  "b.bin": "f97a9576c02fa95055ddca8bf384caf3fbcb229bb78d0d782a322a558712f2eb"
+ },
+ "enc_store.alz": {
+  "text.txt": "f347c6956986bb5e2616fd001f81f0fe7d4fcbf68456613b4ed6a2641d29b82a"
+ },
+ "deflate_empty.alz": {
+  "empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "precompressed.gz": "07ec682eb8d41b54afe790caa15773059968ff0befb3b090ef96a57856980f98",
+  "prog.sys": "a94e58afa385e60d53d5920852dff86ba296f34b25b12a7e9c8b3a6de4d71132",
+  "random.bin": "c7caf0d1f590099d235bdd36c659a428e9f7780ccf4ee44128b1150884f45e33",
+  "text.txt": "b2a9316bdcae0fd397a8430e94a6294a4ea720c4faf9e1f77d4e4e30787ba6ac"
+ },
+ "split_store.alz": {
+  "part0.bin": "3ba3301ad7d5a00023d4d6ec9a2f7d39613506d8922804d2cae937d988f9a83c",
+  "part1.bin": "271ac443727532e09cd980e1e47110b7441c0831c4c298ebc1dda9aeea21deee",
+  "part2.bin": "1c481d91083937d55216665318550b57ee59a69ee7ce4be4337a8a7d06583eab",
+  "part3.bin": "85093c5cbe8b0b76a791b44d2d224a821757b1e68f5529f66262dda3392f1ae5"
+ }
+}

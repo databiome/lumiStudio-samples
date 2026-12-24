@@ -1,0 +1,41 @@
+[package]
+name = "ziome-core"
+description = "Ziome's archive engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+aes = "0.8"
+bzip2 = "0.6"
+cab = "0.6"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+crc32fast = "1"
+crossbeam-channel = "0.5"
+deflate64 = "0.1"
+encoding_rs = "0.8"
+filetime = "0.2"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+getrandom = "0.3"
+hmac = "0.12"
+ignore = "0.4"
+liblzma = { version = "0.4", features = ["static", "parallel"] }
+md-5 = "0.10"
+memmap2 = "0.9"
+pbkdf2 = "0.12"
+sevenz-rust2 = "0.30"
+sha1 = "0.10"
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+tempfile = "3"
+trash = "5"
+unalz = "0.3"
+unegg = "0.3"
+unicode-normalization = "0.1"
+unrar = "0.5"
+zstd = { version = "0.13", features = ["zstdmt"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+xattr = "1"
