@@ -646,7 +646,8 @@ def main():
             t(fresh(t.__name__))
             return t.__name__, None
         except Exception as e:
-            return t.__name__, f'{type(e).__name__}: {e}'
+            at = [f.lineno for f in __import__('traceback').extract_tb(e.__traceback__)][1:]
+            return t.__name__, f'{type(e).__name__} at line {at}: {e}'
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         for name, problem in pool.map(one, chosen):
             print('ok  ' if problem is None else 'FAIL', name, '' if problem is None else '\n     ' + problem[:1800])

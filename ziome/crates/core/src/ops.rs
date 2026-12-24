@@ -384,7 +384,16 @@ pub fn delete_sources(archive: &Path, sources: &[Source], password: Option<&str>
 }
 
 pub fn remove(path: &Path, to_trash: bool) -> bool {
-    if to_trash { trash::delete(path).is_ok() } else { fs::remove_file(path).is_ok() }
+    if to_trash { to_trash_can(path) } else { fs::remove_file(path).is_ok() }
+}
+
+pub fn to_trash_can(path: &Path) -> bool {
+    #[allow(unused_mut)]
+    let mut trash = trash::TrashContext::default();
+    // through Finder, the default, macOS first asks the user whether this program may control Finder
+    #[cfg(target_os = "macos")]
+    trash::macos::TrashContextExtMacos::set_delete_method(&mut trash, trash::macos::DeleteMethod::NsFileManager);
+    trash.delete(path).is_ok()
 }
 
 /// Into another format, or the same with another password. Whole or not at all.
