@@ -11,8 +11,6 @@ from run import EXE, ROOT, SEVEN, run, seven, snapshot, tree, tree_once
 base.TESTS.clear()
 test = base.test
 DATA = ROOT / 'tests' / 'data'
-# UnRAR takes passwords in the code page of Windows: a Korean one needs a Korean system
-NOT_KOREAN = os.name == 'nt' and __import__('locale').getencoding() != 'cp949'
 
 
 def as_expected(d, kind, passwords):
@@ -20,8 +18,6 @@ def as_expected(d, kind, passwords):
         if name.startswith('r5solidmulti'):
             continue  # locked by hand for lumiZip's reader; RARLAB's own UnRAR refuses it
         password = next(p for start, p in passwords if name.startswith(start))
-        if NOT_KOREAN and name.endswith('.rar') and password and not password.isascii():
-            continue
         out = d / (name + '.out')
         want = {k: v for k, v in want.items() if v}
         run('extract', DATA / kind / name, out, *([f'--password={password}'] if password else []), ok=(0, 1))

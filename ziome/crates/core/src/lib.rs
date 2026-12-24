@@ -6,6 +6,7 @@ pub mod disk;
 mod iso;
 mod misc;
 pub mod ops;
+mod rar;
 mod sevenz;
 pub mod sources;
 mod tarball;

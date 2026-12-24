@@ -1,15 +1,14 @@
-//! Formats that are only read: RAR, ALZ, EGG, CAB, DEB, RPM.
+//! Formats that are only read: ALZ, EGG, CAB, DEB, RPM.
 
 use crate::codec::{self, Wrap};
 use crate::types::*;
 use crate::volumes::Volumes;
-use crate::{text, volumes};
+use crate::text;
 use std::cell::{Cell, RefCell};
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::atomic::Ordering::Relaxed;
 
 /// Files that lie in the archive as they are, in one or more pieces.
 pub struct Extents {
@@ -184,166 +183,6 @@ impl Archive for Rpm {
             }
             Ok(wanted.peek().is_some())
         })
-    }
-}
-
-pub struct Rar {
-    path: PathBuf,
-    items: Vec<Item>,
-    locked_header: bool,
-    /// the password has opened something: what it does not open has another one
-    known: std::sync::atomic::AtomicBool,
-}
-// UnRAR's source uses the registry and the old random numbers without telling the linker
-#[cfg(windows)]
-#[link(name = "advapi32")]
-extern "system" {}
-
-/// UnRAR takes a password in the letters of the system: UTF-8 once the locale says so, on Windows its code page.
-fn rar_password(p: &str) -> Vec<u8> {
-    #[cfg(unix)]
-    {
-        static ONCE: std::sync::Once = std::sync::Once::new();
-        ONCE.call_once(|| {
-            for name in [c"C.UTF-8", c"UTF-8", c"en_US.UTF-8"] {
-                if !unsafe { libc::setlocale(libc::LC_CTYPE, name.as_ptr()) }.is_null() {
-                    break;
-                }
-            }
-        });
-        p.into()
-    }
-    #[cfg(windows)]
-    {
-        text::encode(p, text::system_page()).unwrap_or_else(|| p.into())
-    }
-}
-fn rar_error(e: unrar::error::UnrarError, locked: bool) -> Error {
-    use unrar::error::Code as C;
-    match e.code {
-        C::MissingPassword => need_password(),
-        C::BadPassword => wrong_password(),
-        C::BadData if locked => wrong_password(),
-        C::EOpen => Error::Problem("분할 압축 파일의 일부가 없습니다. 모든 파일을 한 폴더에 넣어 주세요.".into()),
-        C::UnknownFormat => Error::Problem("지원하지 않는 RAR 형식입니다.".into()),
-        _ => damaged(),
-    }
-}
-impl Rar {
-    pub fn open(path: &Path, password: Option<&str>) -> Result<Self> {
-        let first = unrar::Archive::new(path).first_part();
-        let path = if first.is_file() { first } else { path.into() };
-        let secret = password.map(rar_password);
-        let archive = match &secret {
-            Some(p) => unrar::Archive::with_password(&path, p),
-            None => unrar::Archive::new(&path),
-        };
-        let list = archive.open_for_listing().map_err(|e| rar_error(e, password.is_some()))?;
-        let locked_header = list.has_encrypted_headers();
-        let mut items = vec![];
-        for h in list {
-            let h = h.map_err(|e| rar_error(e, locked_header))?;
-            let mut item = Item::new(items.len(), text::item_path(&h.filename.to_string_lossy()), if h.is_directory() { Kind::Folder } else { Kind::File });
-            item.size = Some(h.unpacked_size);
-            item.modified = text::from_dos((h.file_time >> 16) as u16, h.file_time as u16);
-            item.crc = (h.file_crc != 0).then_some(h.file_crc);
-            item.encrypted = h.is_encrypted();
-            if item.encrypted {
-                item.encryption = "AES".into();
-            }
-            item.method = if h.method == 0x30 { "Store".into() } else { "RAR".into() };
-            items.push(item);
-        }
-        Ok(Rar { path, items, locked_header, known: Default::default() })
-    }
-}
-
-impl Archive for Rar {
-    fn format(&self) -> String {
-        "RAR".into()
-    }
-    fn items(&self) -> &[Item] {
-        &self.items
-    }
-    fn password_fits(&self, password: &str) -> Result<Option<bool>> {
-        if self.locked_header {
-            return Ok(None);
-        }
-        let mut locked: Vec<&Item> = self.items.iter().filter(|i| i.encrypted).collect();
-        locked.sort_by_key(|i| i.size);
-        self.known.store(false, Relaxed);
-        let fits = locked.is_empty()
-            || locked.iter().take(5).any(|i| {
-                let job = Job::new();
-                self.extract(&[i.index], Some(password), &TestSink, &job).is_ok() && job.problem_count() == 0
-            });
-        self.known.store(fits, Relaxed);
-        Ok(Some(fits))
-    }
-    fn extract(&self, picks: &[usize], password: Option<&str>, sink: &dyn Sink, job: &Job) -> Result<()> {
-        job.start(picks.iter().map(|&i| self.items[i].size.unwrap_or(0)).sum());
-        let mut next = 0; // in picks
-        let mut intact = false;
-        let secret = password.map(rar_password);
-        'open: while next < picks.len() {
-            let archive = match &secret {
-                Some(p) => unrar::Archive::with_password(&self.path, p),
-                None => unrar::Archive::new(&self.path),
-            };
-            let mut open = archive.open_for_processing().map_err(|e| rar_error(e, false))?;
-            let mut at = 0;
-            loop {
-                let Some(file) = open.read_header().map_err(|e| rar_error(e, false))? else { break 'open };
-                if next >= picks.len() {
-                    break 'open;
-                }
-                job.check()?;
-                if picks[next] != at {
-                    at += 1;
-                    open = file.skip().map_err(|e| rar_error(e, false))?;
-                    continue;
-                }
-                at += 1;
-                let item = &self.items[picks[next]];
-                next += 1;
-                let locked = item.encrypted && !intact;
-                if item.encrypted && password.is_none() {
-                    return Err(need_password());
-                }
-                let known = self.known.load(Relaxed);
-                let tell = |e| match rar_error(e, locked && !known) {
-                    Error::Password(_) if known => Error::Problem("다른 암호가 걸려 있습니다.".into()),
-                    e => e,
-                };
-                let mut after = None;
-                deliver(item, sink, job, |out| {
-                    if item.size.unwrap_or(0) < 128 << 20 {
-                        let (data, rest) = file.read().map_err(tell)?;
-                        after = Some(rest);
-                        for part in data.chunks(1 << 20) {
-                            write_out(out, part)?;
-                            job.advance(part.len() as u64)?;
-                        }
-                        return Ok(());
-                    }
-                    let temp = tempfile::NamedTempFile::new().map_err(volumes::disk_error)?;
-                    after = Some(file.extract_to(temp.path()).map_err(tell)?);
-                    pump(&mut File::open(temp.path())?, out, job, &mut crc32fast::Hasher::new()).map(|_| ())
-                })?;
-                match after {
-                    Some(rest) => {
-                        intact = true;
-                        open = rest;
-                    }
-                    // not wanted or broken: the handle is gone with it
-                    None => continue 'open,
-                }
-            }
-        }
-        for &i in &picks[next..] {
-            job.problem(format!("{}: 파일이 잘렸습니다. 뒷부분이 없습니다.", self.items[i].path));
-        }
-        Ok(())
     }
 }
 

@@ -409,7 +409,6 @@ RAR 풀기에는 Alexander Roshal의 UnRAR 소스를 씁니다. **UnRAR 소스�
 | [unicode-ident](https://github.com/dtolnay/unicode-ident) | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | [unicode-normalization](https://github.com/unicode-rs/unicode-normalization) | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | [unicode-segmentation](https://github.com/unicode-rs/unicode-segmentation) | 1.14.0 | MIT OR Apache-2.0 |
-| [unrar](https://github.com/muja/unrar.rs) | 0.5.8 | MIT OR Apache-2.0 |
 | [unrar_sys](https://github.com/muja/unrar.rs) | 0.5.8 | MIT OR Apache-2.0 |
 | [url](https://github.com/servo/rust-url) | 2.5.9 | MIT OR Apache-2.0 |
 | [urlencoding](https://github.com/kornelski/rust_urlencoding) | 2.1.3 | MIT |
@@ -435,7 +434,6 @@ RAR 풀기에는 Alexander Roshal의 UnRAR 소스를 씁니다. **UnRAR 소스�
 | [webview2-com](https://github.com/wravery/webview2-rs) | 0.39.1 | MIT |
 | [webview2-com-macros](https://github.com/wravery/webview2-rs) | 0.8.1 | MIT |
 | [webview2-com-sys](https://github.com/wravery/webview2-rs) | 0.39.1 | MIT |
-| [widestring](https://github.com/VoidStarKat/widestring-rs) | 1.2.1 | MIT OR Apache-2.0 |
 | [winapi](https://github.com/retep998/winapi-rs) | 0.3.9 | MIT/Apache-2.0 |
 | [winapi-i686-pc-windows-gnu](https://github.com/retep998/winapi-rs) | 0.4.0 | MIT/Apache-2.0 |
 | [winapi-util](https://github.com/BurntSushi/winapi-util) | 0.1.11 | Unlicense OR MIT |
@@ -730,7 +728,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### adler2, anyhow, async-channel, async-executor, async-io, async-lock, async-process, async-recursion, async-signal, async-task, async-trait, atk, atk-sys, atomic-waker, blocking, cairo-rs, cairo-sys-rs, camino, cargo-platform, cargo_metadata, concurrent-queue, ctor, displaydoc, dtoa, dyn-clone, endi, erased-serde, event-listener, event-listener-strategy, fast-float2, fastrand, futures-lite, gdk, gdk-pixbuf, gdk-pixbuf-sys, gdk-sys, gdkwayland-sys, gdkx11, gdkx11-sys, gio, gio-sys, glib, glib-macros, glib-sys, gobject-sys, gtk, gtk-sys, gtk3-macros, hermit-abi, itoa, link-section, linux-raw-sys, num_enum, num_enum_derive, once_cell, ordered-stream, pango, pango-sys, parking, pin-project-lite, piper, polling, portable-atomic, portable-atomic-util, proc-macro-crate, proc-macro2, quote, rustc-hash, rustix, rustversion, semver, serde, serde-untagged, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, servo_arc, siphasher, syn, thiserror, thiserror-impl, tinyvec, typeid, unicode-ident, unrar, wasi, wasip2, wasm-streams, winnow, wit-bindgen, x11, x11-dl, zmij, zvariant_utils
+### adler2, anyhow, async-channel, async-executor, async-io, async-lock, async-process, async-recursion, async-signal, async-task, async-trait, atk, atk-sys, atomic-waker, blocking, cairo-rs, cairo-sys-rs, camino, cargo-platform, cargo_metadata, concurrent-queue, ctor, displaydoc, dtoa, dyn-clone, endi, erased-serde, event-listener, event-listener-strategy, fast-float2, fastrand, futures-lite, gdk, gdk-pixbuf, gdk-pixbuf-sys, gdk-sys, gdkwayland-sys, gdkx11, gdkx11-sys, gio, gio-sys, glib, glib-macros, glib-sys, gobject-sys, gtk, gtk-sys, gtk3-macros, hermit-abi, itoa, link-section, linux-raw-sys, num_enum, num_enum_derive, once_cell, ordered-stream, pango, pango-sys, parking, pin-project-lite, piper, polling, portable-atomic, portable-atomic-util, proc-macro-crate, proc-macro2, quote, rustc-hash, rustix, rustversion, semver, serde, serde-untagged, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, servo_arc, siphasher, syn, thiserror, thiserror-impl, tinyvec, typeid, unicode-ident, wasi, wasip2, wasm-streams, winnow, wit-bindgen, x11, x11-dl, zmij, zvariant_utils
 
 ```
 Permission is hereby granted, free of charge, to any
@@ -1119,7 +1117,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### anyhow, async-trait, dtoa, dyn-clone, erased-serde, fdeflate, field-offset, itoa, libc, miniz_oxide, num-conv, num_enum, num_enum_derive, pin-project-lite, portable-atomic, portable-atomic-util, proc-macro2, quote, raw-window-handle, rpassword, rtoolbox, rustc-hash, rustversion, semver, serde, serde-untagged, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, simdutf8, syn, sync_wrapper, thiserror, thiserror-impl, time, time-core, time-macros, typeid, unicode-ident, unrar, wasm-streams, widestring
+### anyhow, async-trait, dtoa, dyn-clone, erased-serde, fdeflate, field-offset, itoa, libc, miniz_oxide, num-conv, num_enum, num_enum_derive, pin-project-lite, portable-atomic, portable-atomic-util, proc-macro2, quote, raw-window-handle, rpassword, rtoolbox, rustc-hash, rustversion, semver, serde, serde-untagged, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, simdutf8, syn, sync_wrapper, thiserror, thiserror-impl, time, time-core, time-macros, typeid, unicode-ident, wasm-streams
 
 ```
 Apache License
@@ -6167,7 +6165,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### fdeflate, ident_case, simdutf8, widestring
+### fdeflate, ident_case, simdutf8
 
 ```
 MIT License

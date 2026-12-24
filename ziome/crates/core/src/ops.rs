@@ -7,7 +7,7 @@ use crate::types::*;
 use crate::volumes::{self, Volumes};
 use crate::zip::ZipArchive;
 use crate::zipw::{self, ZipOptions};
-use crate::{codec, iso, misc, sevenz, tarball, text, udf};
+use crate::{codec, iso, misc, rar, sevenz, tarball, text, udf};
 use sha2::Digest;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, File};
@@ -38,7 +38,7 @@ pub fn open(path: &Path, password: Option<&str>, page: u32, job: &Job) -> Result
         return Ok(Arc::new(sevenz::SevenZip::open(path, password)?));
     }
     if starts(b"Rar!\x1a\x07") {
-        return Ok(Arc::new(misc::Rar::open(path, password)?));
+        return Ok(Arc::new(rar::Rar::open(path, password)?));
     }
     if starts(b"EGGA") {
         return Ok(Arc::new(misc::Egg::open(path)?));

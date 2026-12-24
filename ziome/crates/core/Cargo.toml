@@ -33,7 +33,7 @@ trash = "5"
 unalz = "0.3"
 unegg = "0.3"
 unicode-normalization = "0.1"
-unrar = "0.5"
+unrar_sys = "0.5"
 zstd = { version = "0.13", features = ["zstdmt"] }
 
 [target.'cfg(unix)'.dependencies]
