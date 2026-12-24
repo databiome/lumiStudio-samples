@@ -1,0 +1,24 @@
+{
+  "bundle": {
+    "resources": {
+      "icons/pack/zip.icns": "zip.icns",
+      "icons/pack/7z.icns": "7z.icns",
+      "icons/pack/rar.icns": "rar.icns",
+      "icons/pack/alz.icns": "alz.icns",
+      "icons/pack/egg.icns": "egg.icns",
+      "icons/pack/tar.icns": "tar.icns",
+      "icons/pack/tgz.icns": "tgz.icns",
+      "icons/pack/gz.icns": "gz.icns",
+      "icons/pack/txz.icns": "txz.icns",
+      "icons/pack/xz.icns": "xz.icns",
+      "icons/pack/tzst.icns": "tzst.icns",
+      "icons/pack/zst.icns": "zst.icns",
+      "icons/pack/tbz.icns": "tbz.icns",
+      "icons/pack/bz2.icns": "bz2.icns",
+      "icons/pack/cab.icns": "cab.icns",
+      "icons/pack/iso.icns": "iso.icns",
+      "icons/pack/deb.icns": "deb.icns",
+      "icons/pack/rpm.icns": "rpm.icns"
+    }
+  }
+}

@@ -8,9 +8,11 @@ mod windows {
     use std::io;
     use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
-    const TYPE: &str = "Ziome.Archive";
-    pub const EXTENSIONS: [&str; 15] =
-        ["zip", "7z", "rar", "alz", "egg", "tar", "tgz", "gz", "txz", "xz", "tzst", "zst", "tbz", "bz2", "cab"];
+    /// each format has a type of its own, so that each has its own icon
+    const TYPE: &str = "Ziome.";
+    pub const EXTENSIONS: [&str; 18] = [
+        "zip", "7z", "rar", "alz", "egg", "tar", "tgz", "gz", "txz", "xz", "tzst", "zst", "tbz", "bz2", "cab", "iso", "deb", "rpm",
+    ];
     /// (key, caption, switch)
     const ARCHIVES: [(&str, &str, &str); 2] =
         [("Ziome.1extract", "Ziome으로 알아서 풀기", "--extract"), ("Ziome.2here", "Ziome으로 여기에 풀기", "--extract-here")];
@@ -47,7 +49,7 @@ mod windows {
         classes().and_then(|c| c.open_subkey("*\\shell\\Ziome.3compress")).is_ok()
     }
     pub fn files_on() -> bool {
-        classes().and_then(|c| c.open_subkey(TYPE)).is_ok()
+        classes().and_then(|c| c.open_subkey(format!("{TYPE}zip"))).is_ok()
     }
     fn gone(r: io::Result<()>) -> io::Result<()> {
         r.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
@@ -57,20 +59,29 @@ mod windows {
         for (place, caption, switch, argument) in places() {
             if menu { verb(&place, caption, switch, argument)? } else { gone(c.delete_subkey_all(&place))? }
         }
-        if files {
-            let exe = exe()?;
-            let icon = std::env::current_exe()?.with_file_name("zip.ico");
-            let (t, _) = c.create_subkey(TYPE)?;
-            t.set_value("", &"압축 파일")?;
-            t.create_subkey("DefaultIcon")?.0.set_value("", &format!("\"{}\"", icon.display()))?;
-            t.create_subkey("shell\\open\\command")?.0.set_value("", &format!("\"{exe}\" \"%1\""))?;
-        } else {
-            gone(c.delete_subkey_all(TYPE))?;
-        }
+        let exe = exe()?;
+        let pack = std::env::current_exe()?.with_file_name("pack");
         for e in EXTENSIONS {
+            let name = format!("{TYPE}{e}");
             // offered beside the others; which one opens a double click is the user's choice in Windows' settings
             let (k, _) = c.create_subkey(format!(".{e}\\OpenWithProgids"))?;
-            if files { k.set_value(TYPE, &"")? } else { gone(k.delete_value(TYPE))? }
+            if files {
+                let (t, _) = c.create_subkey(&name)?;
+                t.set_value("", &format!("{} 압축 파일", e.to_uppercase()))?;
+                t.create_subkey("DefaultIcon")?.0.set_value("", &format!("\"{}\"", pack.join(format!("{e}.ico")).display()))?;
+                t.create_subkey("shell\\open\\command")?.0.set_value("", &format!("\"{exe}\" \"%1\""))?;
+                k.set_value(&name, &"")?;
+            } else {
+                gone(c.delete_subkey_all(&name))?;
+                gone(k.delete_value(&name))?;
+            }
+        }
+        // 0.1.0 had one type for all
+        if c.open_subkey("Ziome.Archive").is_ok() {
+            gone(c.delete_subkey_all("Ziome.Archive"))?;
+            for e in EXTENSIONS {
+                gone(c.create_subkey(format!(".{e}\\OpenWithProgids"))?.0.delete_value("Ziome.Archive"))?;
+            }
         }
         #[link(name = "shell32")]
         extern "system" {
@@ -92,4 +103,26 @@ pub fn set(_menu: bool, _files: bool) -> std::io::Result<()> {
     #[cfg(windows)]
     windows::set(_menu, _files)?;
     Ok(())
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use winreg::{enums::HKEY_CURRENT_USER, RegKey};
+
+    /// on and off again: every format has its own icon, and nothing stays behind
+    #[test]
+    fn types_have_their_icons() {
+        let classes = RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\Classes").unwrap();
+        let icon = |e: &str| classes.open_subkey(format!("Ziome.{e}\\DefaultIcon")).and_then(|k| k.get_value::<String, _>(""));
+        super::set(true, true).unwrap();
+        for e in super::windows::EXTENSIONS {
+            assert!(icon(e).unwrap().ends_with(&format!("pack\\{e}.ico\"")));
+        }
+        super::set(false, false).unwrap();
+        for e in super::windows::EXTENSIONS {
+            assert!(icon(e).is_err());
+            let k = classes.open_subkey(format!(".{e}\\OpenWithProgids")).unwrap();
+            assert!(k.get_raw_value(format!("Ziome.{e}")).is_err());
+        }
+    }
 }

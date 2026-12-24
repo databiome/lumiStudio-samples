@@ -14,45 +14,60 @@ export function h(tag, props, ...children) {
   return e;
 }
 
+// lines, and under them the body in a soft tone of the same colour
 const PATHS = {
-  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  file: 'M6 3h8l4 4v14H6zM14 3v4h4',
-  image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
-  text: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
-  archive: 'M6 3h12v18H6zM12 3v2M12 7v2M12 11v2M10.5 15h3v3h-3z',
-  link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
-  right: 'M9 6l6 6-6 6', down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6',
-  more: 'M5 12h.01M12 12h.01M19 12h.01',
-  close: 'M6 6l12 12M18 6L6 18',
-  plus: 'M12 5v14M5 12h14',
-  out: 'M12 3v12M7 10l5 5 5-5M4 20h16',
-  trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
-  side: 'M4 5h16v14H4zM15 5v14',
-  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
-  repair: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
-  copies: 'M8 8h12v12H8zM16 8V4H4v12h4',
-  convert: 'M4 9h14l-4-4M20 15H6l4 4',
-  sum: 'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',
-  store: 'M4 4h16v5H4zM5 9v11h14V9M10 13h4',
-  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  folder: ['M3 8a3 3 0 0 1 3-3h2.6a2 2 0 0 1 1.5.7L11.3 7H18a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z', 1],
+  file: ['M8 3h5.5L19 8.5V18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z', 1, 'M13.5 3v3.5a2 2 0 0 0 2 2H19'],
+  image: ['M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z', 1, 'M3.5 17l4.6-4.6a1.5 1.5 0 0 1 2.1 0L17 19.5M14 14.5l1.4-1.4a1.5 1.5 0 0 1 2.1 0L21 16.5M15.5 8.5h.01'],
+  text: ['M8 3h5.5L19 8.5V18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z', 1, 'M13.5 3v3.5a2 2 0 0 0 2 2H19M8.5 13h7M8.5 16.5h4.5'],
+  archive: ['M8.5 6.5h7v.7c0 1.3 3.5 1.6 3.5 5V18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5.8c0-3.4 3.5-3.7 3.5-5z', 1, 'M8.3 3h7.4M12 18v-4.5M12 15c0-2 1.2-3 3-3 0 2-1.2 3-3 3zM12 16.5c0-1.6-1-2.5-2.6-2.5 0 1.6 1 2.5 2.6 2.5z'],
+  link: ['M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'],
+  right: ['M9 6l6 6-6 6'], down: ['M6 9l6 6 6-6'], up: ['M6 15l6-6 6 6'],
+  more: ['M5 12h.01M12 12h.01M19 12h.01'],
+  close: ['M7 7l10 10M17 7L7 17'],
+  plus: ['M12 5v14M5 12h14'],
+  out: ['M4 13.5h3.5a1.5 1.5 0 0 1 1.4 1 3.3 3.3 0 0 0 6.2 0 1.5 1.5 0 0 1 1.4-1H20V18a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z', 1, 'M12 3v8M8.5 8l3.5 3.5L15.5 8'],
+  trash: ['M6 7h12l-.8 11.2a3 3 0 0 1-3 2.8H9.8a3 3 0 0 1-3-2.8z', 1, 'M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M10.3 11.5l.3 5M13.7 11.5l-.3 5'],
+  side: ['M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3z', 1, 'M15 4H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h9'],
+  settings: ['M14 5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', 1, 'M4 7.5h7.5M16.5 7.5H20M4 16.5h2.5M11.5 16.5H20'],
+  repair: ['M12 3l6.7 2.5A2 2 0 0 1 20 7.4V12c0 4.8-3.5 7.9-8 9-4.5-1.1-8-4.2-8-9V7.4a2 2 0 0 1 1.3-1.9z', 1, 'M8.8 12l2.3 2.3 4.2-4.3'],
+  copies: ['M11 8h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z', 1, 'M16 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2'],
+  convert: ['M4 9h15l-4-4.5M20 15H5l4 4.5'],
+  sum: ['M5 9h14M5 15h14M10 4L8 20M16 4l-2 16'],
+  store: ['M5 9h14v8.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z', 1, 'M5 4h14a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 19 9H5a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 5 4zM10 13h4'],
+  lock: ['M8 11h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z', 1, 'M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2'],
 };
 export function icon(name, size = 18) {
   const ns = 'http://www.w3.org/2000/svg';
   const s = document.createElementNS(ns, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': name === 'more' ? 3 : 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
-  const p = document.createElementNS(ns, 'path');
-  p.setAttribute('d', PATHS[name] ?? PATHS.file);
-  s.append(p);
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': name === 'more' ? 3 : size > 30 ? 1.2 : 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', 'data-icon': name })) s.setAttribute(k, v);
+  const [body, soft, lines] = PATHS[name] ?? PATHS.file;
+  for (const [d, fill] of [[body, soft], [lines]]) {
+    if (!d) continue;
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    if (fill) { p.setAttribute('fill', 'currentColor'); p.setAttribute('fill-opacity', '.16'); }
+    s.append(p);
+  }
   return s;
+}
+
+let families = {};
+/** A file as the list shows it: archives as the jar of their format, the rest as lines. */
+export function kindIcon(name, kind, size = 18) {
+  const ext = /^\d{3}$/.test(name.slice(-3)) && name.at(-4) === '.' ? '001' : name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+  if (kind || !Object.hasOwn(families, ext)) return icon(fileIcon(name, kind), size);
+  return h('img', { src: `pack/${size < 30 ? `_${families[ext]}` : ext}.svg`, width: size, height: size, alt: '', draggable: 'false' });
 }
 
 let markSource;
 export async function loadMark() {
   markSource = new DOMParser().parseFromString(await (await fetch('mark.svg')).text(), 'image/svg+xml').documentElement;
+  families = await (await fetch('pack/families.json')).json();
 }
 export function mark(size) {
   const m = document.importNode(markSource, true);
-  m.setAttribute('width', size * .46);
+  m.setAttribute('width', size * .75);
   m.setAttribute('height', size);
   m.setAttribute('aria-hidden', 'true');
   return m;

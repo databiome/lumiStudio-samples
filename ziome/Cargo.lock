@@ -5338,7 +5338,7 @@ dependencies = [
 
 [[package]]
 name = "ziome-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -5355,14 +5355,14 @@ dependencies = [
 
 [[package]]
 name = "ziome-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ziome-core",
 ]
 
 [[package]]
 name = "ziome-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes 0.8.4",
  "bzip2",

@@ -1,4 +1,4 @@
-import { h, icon, mark, loadMark, button, fileIcon, size, date, count, menu, dialog, toast, line, check, choice } from './parts.js';
+import { h, icon, mark, loadMark, button, kindIcon, size, date, count, menu, dialog, toast, line, check, choice } from './parts.js';
 
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
@@ -184,7 +184,7 @@ async function drawRecent(at) {
     h('div', { class: 'head' }, h('h2', null, '최근 파일'), button('비우기', () => forget(), { kind: 'quiet' })),
     h('ul', { class: 'recent' }, all.slice(0, 8).map(f => h('li', null,
       h('button', { type: 'button', class: `open ${f.exists ? '' : 'gone'}`, title: f.path, disabled: !f.exists, onclick: () => open(f.path) },
-        icon('archive', 22), h('span', { style: 'min-width:0' }, h('span', { class: 'cut', style: 'display:block' }, f.name), h('span', { class: 'cut hint', style: 'display:block' }, f.exists ? f.folder : '옮겼거나 지운 파일입니다')),
+        kindIcon(f.name, 0, 32), h('span', { style: 'min-width:0' }, h('span', { class: 'cut', style: 'display:block' }, f.name), h('span', { class: 'cut hint', style: 'display:block' }, f.exists ? f.folder : '옮겼거나 지운 파일입니다')),
         h('span', { class: 'hint' }, size(f.size))),
       h('span', { class: 'forget' }, button(`${f.name} 목록에서 빼기`, () => forget(f.path), { icon: 'close', kind: 'quiet icon' }))))));
 }
@@ -338,7 +338,7 @@ function draw() {
   for (let i = first; i < last; i++) {
     const n = s.rows[i];
     rows.push(h('div', { class: `item ${i === s.at ? 'here' : ''}`, id: `row${i}`, role: 'option', 'aria-selected': String(s.chosen.has(i)), 'data-row': i, 'data-folder': n.kind === 1, 'aria-setsize': s.rows.length, 'aria-posinset': i + 1, style: `top:${i * ROW}px` },
-      h('span', { class: 'name', title: s.find ? n.path : n.name }, icon(fileIcon(n.name, n.kind)), h('span', { class: 'cut' }, n.name), n.locked && icon('lock', 13)),
+      h('span', { class: 'name', title: s.find ? n.path : n.name }, kindIcon(n.name, n.kind), h('span', { class: 'cut' }, n.name), n.locked && icon('lock', 13)),
       h('span', { class: 'number soft' }, size(n.size)), h('span', { class: 'number soft c-packed' }, n.packed ? size(n.packed) : ''),
       h('span', { class: 'soft c-date' }, date(n.modified)), h('span', { class: 'soft cut c-method' }, n.method ?? '')));
   }
@@ -414,13 +414,13 @@ async function drawSide() {
   const look = h('div', { class: 'preview' });
   const turn = ++previews;
   if (!all.length) {
-    look.append(h('div', { class: 'center' }, h('div', null, icon('archive', 56))));
+    look.append(h('div', { class: 'center' }, h('div', null, kindIcon(shown.archive.name, 0, 56))));
     side.replaceChildren(look, facts([['', a.name], ['형식', a.format], ['크기', size(a.size)], ['푼 크기', size(s.root.size)], ['항목', `${count(a.items.length)}개`], ['설명', a.comment]]));
   } else if (!n) {
     look.append(h('div', { class: 'center' }, icon('copies', 56)));
     side.replaceChildren(look, facts([['', `${count(all.length)}개 선택`], ['크기', size(all.reduce((t, x) => t + (x.size ?? 0), 0))]]));
   } else {
-    look.append(h('div', { class: 'center' }, icon(fileIcon(n.name, n.kind), 56)));
+    look.append(h('div', { class: 'center' }, kindIcon(n.name, n.kind, 56)));
     side.replaceChildren(look, facts([['', n.name], ['크기', size(n.size)], ['압축 크기', n.packed ? `${size(n.packed)}${n.size ? ` (${Math.round(n.packed / n.size * 100)}%)` : ''}` : ''],
       ['날짜', date(n.modified)], ['방식', n.method], ['CRC-32', n.crc], ['설명', n.comment], ['항목', n.kind === 1 ? `${count(n.children.size)}개` : '']]));
     if (n.kind !== 0) return;
@@ -466,7 +466,7 @@ async function viewer() {
   const load = async () => {
     n = shown.rows[shown.at];
     body.closest('dialog').querySelector('h2').textContent = n.name;
-    body.replaceChildren(h('div', { class: 'center' }, icon(fileIcon(n.name, n.kind), 56)));
+    body.replaceChildren(h('div', { class: 'center' }, kindIcon(n.name, n.kind, 56)));
     const r = await job('preview', { index: n.index, large: true }, '크게 보기', { quiet: true, silent: true });
     if (r && shown.rows[shown.at] === n) body.replaceChildren(view(r.value));
   };
@@ -600,7 +600,7 @@ async function compress(given) {
   const redraw = async () => {
     const seen = await invoke('look', { paths: all });
     items.hidden = !all.length;
-    items.replaceChildren(...seen.map(f => h('li', null, icon(fileIcon(f.name, f.isFolder ? 1 : 0)), h('span', { class: 'name cut', title: f.path }, f.name), h('span', { class: 'soft' }, f.isFolder ? '폴더' : size(f.size)),
+    items.replaceChildren(...seen.map(f => h('li', null, kindIcon(f.name, f.isFolder ? 1 : 0), h('span', { class: 'name cut', title: f.path }, f.name), h('span', { class: 'soft' }, f.isFolder ? '폴더' : size(f.size)),
       button(`${f.name} 빼기`, () => { all = all.filter(p => p !== f.path); redraw(); }, { icon: 'close', kind: 'quiet icon' }))));
     if (!named) target.value = await invoke('suggest', { files: all, format: format.value });
   };

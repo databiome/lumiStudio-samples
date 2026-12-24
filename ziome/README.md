@@ -53,7 +53,7 @@ Windows에서는 두 이름 모두 끝에 `.exe`를 붙입니다. GitHub Actions
 | `crates/cli` | 명령줄 `ziome-cli`와 시험용 `enginetest` |
 | `app` | Tauri 프로그램: 창, 작업, 미리 보기, Windows 등록 |
 | `ui` | 화면. 빌드 도구 없이 HTML, CSS, JavaScript만 쓴다 |
-| `design` | 아이콘과 라이선스 목록을 만드는 스크립트 |
+| `design` | 아이콘과 라이선스 목록을 만드는 스크립트. `design/pack`은 형식별 아이콘 원본(SVG) |
 | `tests` | `run.py`는 lumiZip의 엔진 시험, `more.py`는 새로 더한 시험 |
 
 화면은 [Modern Web Guidance](https://github.com/databiome/modern-web-guidance-src)의 색 토큰 구조와 권장 방식(`dialog`, `popover`, 명암과 대비 설정, 보이는 줄만 그리기)을 따릅니다.
