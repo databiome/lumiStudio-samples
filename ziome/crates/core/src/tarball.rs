@@ -3,7 +3,7 @@
 use crate::codec::{self, Wrap};
 use crate::sources::Source;
 use crate::types::*;
-use crate::volumes::{self, VolumeWriter, Volumes};
+use crate::volumes::{VolumeWriter, Volumes};
 use crate::{text, zipw::ZipOptions};
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -186,6 +186,38 @@ impl Archive for Single {
     }
 }
 
+/// liblzma's own writer packs all it has when it is dropped, also after a stop; this one just ends.
+struct Xz<'a> {
+    stream: liblzma::stream::Stream,
+    out: &'a mut VolumeWriter,
+    buffer: Vec<u8>,
+}
+impl Xz<'_> {
+    fn run(&mut self, mut data: &[u8], action: liblzma::stream::Action) -> Result<()> {
+        let ending = matches!(action, liblzma::stream::Action::Finish);
+        while !data.is_empty() || ending {
+            let before = self.stream.total_in();
+            self.buffer.clear();
+            let status = self.stream.process_vec(data, &mut self.buffer, action).map_err(|e| Error::Problem(e.to_string()))?;
+            data = &data[(self.stream.total_in() - before) as usize..];
+            self.out.put(&self.buffer)?;
+            if status == liblzma::stream::Status::StreamEnd {
+                break;
+            }
+        }
+        Ok(())
+    }
+}
+impl Write for Xz<'_> {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        self.run(data, liblzma::stream::Action::Run)?;
+        Ok(data.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
 /// Packs what `write` puts into a pipe, on every core.
 fn wrapped(out: &mut VolumeWriter, wrap: Wrap, o: &ZipOptions, write: impl FnOnce(&mut dyn Write) -> Result<()> + Send) -> Result<()> {
     match wrap {
@@ -194,9 +226,9 @@ fn wrapped(out: &mut VolumeWriter, wrap: Wrap, o: &ZipOptions, write: impl FnOnc
             let mut b = liblzma::stream::MtStreamBuilder::new();
             b.threads(o.threads.clamp(1, 32) as u32).preset(o.level.min(9)).check(liblzma::stream::Check::Crc64);
             let s = b.encoder().map_err(|e| Error::Problem(e.to_string()))?;
-            let mut e = liblzma::write::XzEncoder::new_stream(out, s);
+            let mut e = Xz { stream: s, out, buffer: Vec::with_capacity(1 << 18) };
             write(&mut e)?;
-            e.try_finish().map_err(volumes::disk_error)
+            e.run(&[], liblzma::stream::Action::Finish)
         }
         _ => {
             let (mut from, to) = io::pipe()?;

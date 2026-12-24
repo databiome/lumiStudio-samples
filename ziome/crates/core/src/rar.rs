@@ -11,6 +11,71 @@ use unrar_sys as sys;
 
 type Wide = sys::WCHAR;
 
+// UnRAR packs its structures without gaps; unrar_sys describes them with gaps, which shifts all behind the first
+// pointer. So these are written out here, after dll.hpp.
+
+#[repr(C, packed)]
+struct Header {
+    archive: [u8; 1024],
+    archive_w: [Wide; 1024],
+    name: [u8; 1024],
+    name_w: [Wide; 1024],
+    flags: c_uint,
+    packed: [c_uint; 2],
+    size: [c_uint; 2],
+    host: c_uint,
+    crc: c_uint,
+    dos_time: c_uint,
+    version: c_uint,
+    method: c_uint,
+    attributes: c_uint,
+    comment: *mut u8,
+    comment_size: [c_uint; 3],
+    dictionary: c_uint,
+    hash_type: c_uint,
+    hash: [u8; 32],
+    link_type: c_uint,
+    link: *mut Wide,
+    link_size: c_uint,
+    link_to_folder: c_uint,
+    modified: [c_uint; 2],
+    created: [c_uint; 2],
+    accessed: [c_uint; 2],
+    archive_long: *mut Wide,
+    archive_long_size: c_uint,
+    name_long: *mut Wide,
+    name_long_size: c_uint,
+    reserved: [c_uint; 982],
+}
+
+#[repr(C, packed)]
+struct Opening {
+    archive: *const u8,
+    archive_w: *const Wide,
+    mode: c_uint,
+    result: c_uint,
+    comment: *mut u8,
+    comment_size: [c_uint; 3],
+    flags: c_uint,
+    callback: Option<sys::Callback>,
+    user: sys::LPARAM,
+    op_flags: c_uint,
+    comment_w: *mut Wide,
+    reserved: [c_uint; 25],
+}
+
+/// Low and high half.
+fn joined(h: [c_uint; 2]) -> u64 {
+    (h[1] as u64) << 32 | h[0] as u64
+}
+
+/// A header with what its pointers led to.
+struct Found {
+    header: Box<Header>,
+    name: String,
+    link: String,
+}
+
 fn wide(s: &str) -> Vec<Wide> {
     #[cfg(windows)]
     let v = s.encode_utf16();
@@ -32,7 +97,6 @@ struct Talk {
     password: Option<Vec<Wide>>,
     /// set only while a file is unpacked
     target: Option<(*mut dyn Write, *const Job)>,
-    crc: crc32fast::Hasher,
     failure: Option<Error>,
 }
 
@@ -58,7 +122,6 @@ extern "C" fn callback(message: sys::UINT, user: sys::LPARAM, p1: sys::LPARAM, p
             let Some((out, job)) = talk.target else { return 0 };
             // Safety: p1 points to p2 bytes; `unpack` keeps both targets alive while it runs
             let (data, out, job) = unsafe { (std::slice::from_raw_parts(p1 as *const u8, p2 as usize), &mut *out, &*job) };
-            talk.crc.update(data);
             match write_out(out, data).and_then(|_| job.advance(data.len() as u64)) {
                 Ok(()) => 0,
                 Err(e) => {
@@ -80,45 +143,36 @@ struct Reader {
 impl Reader {
     fn open(path: &Path, list: bool, password: Option<&str>) -> std::result::Result<Self, c_int> {
         let password = password.filter(|p| !p.contains('\0')).map(wide);
-        let talk = Box::into_raw(Box::new(Talk { password, target: None, crc: Default::default(), failure: None }));
+        let talk = Box::into_raw(Box::new(Talk { password, target: None, failure: None }));
         let name = wide(&path.to_string_lossy());
-        let mut data = sys::OpenArchiveDataEx {
-            archive_name: std::ptr::null(),
-            archive_name_w: name.as_ptr(),
-            open_mode: if list { sys::RAR_OM_LIST } else { sys::RAR_OM_EXTRACT },
-            open_result: 0,
-            comment_buffer: std::ptr::null_mut(),
-            comment_buffer_size: 0,
-            comment_size: 0,
-            comment_state: 0,
-            flags: 0,
-            callback: Some(callback),
-            user_data: talk as sys::LPARAM,
-            op_flags: 0,
-            comment_buffer_w: std::ptr::null_mut(),
-            reserved: [0; 25],
-        };
+        // Safety: zero is a value of every field
+        let mut data: Opening = unsafe { std::mem::zeroed() };
+        data.archive_w = name.as_ptr();
+        data.mode = if list { sys::RAR_OM_LIST } else { sys::RAR_OM_EXTRACT };
+        data.callback = Some(callback);
+        data.user = talk as sys::LPARAM;
         // Safety: all pointers are valid for the call; UnRAR fills in the results
-        let handle = unsafe { sys::RAROpenArchiveEx(&raw mut data) };
+        let handle = unsafe { sys::RAROpenArchiveEx((&raw mut data).cast()) };
         let reader = Reader { handle, talk, flags: data.flags };
-        if handle.is_null() || data.open_result != 0 {
-            return Err(data.open_result as c_int);
+        if handle.is_null() || data.result != 0 {
+            return Err(data.result as c_int);
         }
         Ok(reader)
     }
 
     /// None at the end.
-    fn next(&mut self) -> std::result::Result<Option<(Box<sys::HeaderDataEx>, String)>, c_int> {
+    fn next(&mut self) -> std::result::Result<Option<Found>, c_int> {
         let mut link = vec![0 as Wide; 4096];
-        let mut h = Box::<sys::HeaderDataEx>::default();
-        h.redir_name = link.as_mut_ptr() as *mut _;
-        h.redir_name_size = link.len() as c_uint;
-        // Safety: the header and the buffer it points to live through the call
-        match unsafe { sys::RARReadHeaderEx(self.handle, &raw mut *h) } {
-            sys::ERAR_SUCCESS => {
-                h.redir_name = std::ptr::null_mut();
-                Ok(Some((h, narrow(&link))))
-            }
+        let mut name = vec![0 as Wide; 65536];
+        // Safety: zero is a value of every field
+        let mut h: Box<Header> = unsafe { Box::new(std::mem::zeroed()) };
+        h.link = link.as_mut_ptr();
+        h.link_size = link.len() as c_uint;
+        h.name_long = name.as_mut_ptr();
+        h.name_long_size = name.len() as c_uint;
+        // Safety: the header and the buffers it points to live through the call, which ends every text with a zero
+        match unsafe { sys::RARReadHeaderEx(self.handle, (&raw mut *h).cast()) } {
+            sys::ERAR_SUCCESS => Ok(Some(Found { header: h, name: narrow(&name), link: narrow(&link) })),
             sys::ERAR_END_ARCHIVE => Ok(None),
             code => Err(code),
         }
@@ -132,23 +186,22 @@ impl Reader {
         }
     }
 
-    /// The checksum of what came.
-    fn unpack(&mut self, out: &mut dyn Write, job: &Job) -> std::result::Result<u32, (c_int, Option<Error>)> {
+    /// Checked by UnRAR on the way.
+    fn unpack(&mut self, out: &mut dyn Write, job: &Job) -> std::result::Result<(), (c_int, Option<Error>)> {
         // Safety: the pointer is taken away again before `out` ends
         let out: *mut dyn Write = unsafe { std::mem::transmute::<*mut (dyn Write + '_), *mut (dyn Write + 'static)>(out) };
         let talk = self.talk;
         unsafe {
             (*talk).target = Some((out, job));
-            (*talk).crc = Default::default();
             (*talk).failure = None;
         }
         let done = self.process(sys::RAR_TEST);
-        let (crc, failure) = unsafe {
+        let failure = unsafe {
             (*talk).target = None;
-            ((*talk).crc.clone().finalize(), (*talk).failure.take())
+            (*talk).failure.take()
         };
         match (done, failure) {
-            (Ok(()), None) => Ok(crc),
+            (Ok(()), None) => Ok(()),
             (Err(c), f) => Err((c, f)),
             (Ok(()), f) => Err((sys::ERAR_UNKNOWN, f)),
         }
@@ -215,25 +268,24 @@ impl Rar {
         let mut list = Reader::open(&path, true, password).map_err(|c| tell(c, password.is_some()))?;
         let locked_header = list.flags & sys::ROADF_ENCHEADERS != 0;
         let mut items = vec![];
-        while let Some((h, link)) = list.next().map_err(|c| tell(c, locked_header))? {
-            let folder = h.flags & sys::RHDF_DIRECTORY != 0;
-            let kind = match h.redir_type {
-                _ if folder => Kind::Folder,
+        while let Some(Found { header: h, name, link }) = list.next().map_err(|c| tell(c, locked_header))? {
+            let kind = match h.link_type {
+                _ if h.flags & sys::RHDF_DIRECTORY != 0 => Kind::Folder,
                 1..=3 => Kind::Link,
-                _ if h.host_os == 3 && h.file_attr & 0xf000 == 0xa000 => Kind::Link,
+                _ if h.host == 3 && h.attributes & 0xf000 == 0xa000 => Kind::Link,
                 _ => Kind::File,
             };
-            let mut item = Item::new(items.len(), text::item_path(&narrow(&h.filename_w)), kind);
-            item.size = Some((h.unp_size_high as u64) << 32 | h.unp_size as u64);
-            item.packed = Some((h.pack_size_high as u64) << 32 | h.pack_size as u64);
-            item.modified = text::from_filetime((h.mtime_high as u64) << 32 | h.mtime_low as u64)
-                .or_else(|| text::from_dos((h.file_time >> 16) as u16, h.file_time as u16));
-            // with BLAKE2 there is none; UnRAR checks either itself
-            item.crc = (h.hash_type == sys::RAR_HASH_CRC32 && kind == Kind::File).then_some(h.file_crc);
+            let mut item = Item::new(items.len(), text::item_path(&name), kind);
+            item.size = Some(joined(h.size));
+            item.packed = Some(joined(h.packed));
+            item.modified = text::from_filetime(joined(h.modified)).or_else(|| text::from_dos((h.dos_time >> 16) as u16, h.dos_time as u16));
+            // UnRAR checks the contents itself. The number is of the plain file only when that is in one part and open
+            let plain = h.flags & (sys::RHDF_SPLITAFTER | sys::RHDF_ENCRYPTED) == 0;
+            item.crc = (h.hash_type == sys::RAR_HASH_CRC32 && kind == Kind::File && plain).then_some(h.crc);
             item.encrypted = h.flags & sys::RHDF_ENCRYPTED != 0;
             item.encryption = if item.encrypted { "AES".into() } else { String::new() };
             item.method = if h.method == 0x30 { "Store".into() } else { "RAR".into() };
-            item.mode = (h.host_os == 3).then_some(h.file_attr & 0o7777);
+            item.mode = (h.host == 3).then_some(h.attributes & 0o7777);
             item.link = (kind == Kind::Link && !link.is_empty()).then(|| link.replace('\\', "/"));
             items.push(item);
             list.process(sys::RAR_SKIP).map_err(|c| tell(c, false))?;
@@ -276,7 +328,13 @@ impl Archive for Rar {
                 job.check()?;
                 if picks[next] != at {
                     at += 1;
-                    r.process(sys::RAR_SKIP).map_err(|c| tell(c, false))?;
+                    if let Err(c) = r.process(sys::RAR_SKIP) {
+                        // in a solid archive all behind a broken file hangs on it
+                        for &i in &picks[next..] {
+                            job.problem(format!("{}: {}", self.items[i].path, tell(c, false)));
+                        }
+                        return Ok(());
+                    }
                     continue;
                 }
                 at += 1;
@@ -291,8 +349,7 @@ impl Archive for Rar {
                 deliver(item, sink, job, |out| {
                     taken = true;
                     match r.unpack(out, job) {
-                        Ok(crc) if item.crc.is_none_or(|c| c == crc || item.encrypted) => Ok(()),
-                        Ok(_) => Err(damaged()),
+                        Ok(()) => Ok(()),
                         Err((_, Some(e))) => Err(e),
                         Err((code, None)) => {
                             broken = true;
@@ -326,5 +383,6 @@ mod tests {
     #[test]
     fn letters() {
         assert_eq!(narrow(&wide("비밀 😀")), "비밀 😀");
+        assert_eq!(std::mem::offset_of!(Header, hash_type), 2048 + 2048 * size_of::<Wide>() + 44 + 8 + 16);
     }
 }

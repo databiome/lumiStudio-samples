@@ -29,7 +29,7 @@ def test(fn):
 def run(*args, ok=0):
     r = subprocess.run([str(EXE), *map(str, args)], capture_output=True, timeout=300)
     out = r.stdout.decode('utf-8', 'replace')
-    assert r.returncode in (ok if isinstance(ok, tuple) else (ok,)), f'exit {r.returncode}, expected {ok}: {args}\n{out[-1500:]}'
+    assert r.returncode in (ok if isinstance(ok, tuple) else (ok,)), f'exit {r.returncode}, expected {ok}: {args}\n{out[-1500:]}{r.stderr.decode("utf-8", "replace")[-1500:]}'
     return out
 
 
