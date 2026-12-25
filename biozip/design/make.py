@@ -79,16 +79,10 @@ def sprout(cx, base, s, fill):
             f'<path d="M{p(0, 40)}C{p(-4, 70)} {p(-28, 84)} {p(-56, 80)}C{p(-54, 50)} {p(-32, 32)} {p(0, 40)}Z" fill="{fill}"/>')
 
 
-def zipper(y, x0, x1, teeth, size, fill, pull, metal='#ffffff'):
-    """the sign of an archive: two rows of teeth that meet, and the slider's pull"""
-    step = (x1 - x0) / teeth
-    rows = ''.join(f'<rect x="{x0 + step * i + (step - size) / 2:.1f}" y="{y - size * (1.05 if i % 2 else .45):.1f}" width="{size}" height="{size * 1.5:.1f}" rx="{size * .3:.1f}" fill="{fill}"/>'
-                   for i in range(teeth))
-    if not pull:
-        return rows
-    w, x = pull, x1 - pull * .2
-    return rows + (f'<path d="M{x - w * .5:.1f} {y - w * .62:.1f}h{w}v{w * .9:.1f}h{-w}z" fill="{metal}" stroke="{metal}" stroke-width="{w * .25:.1f}" stroke-linejoin="round"/>'
-                   f'<rect x="{x - w * .28:.1f}" y="{y + w * .5:.1f}" width="{w * .56:.1f}" height="{w * 1.5:.1f}" rx="{w * .28:.1f}" fill="none" stroke="{metal}" stroke-width="{w * .22:.1f}"/>')
+def pull(x, y, w, fill):
+    """the sign of an archive: a zipper's head on the jar's neck, its ring hanging down"""
+    return (f'<path d="M{x - w * .42:.1f} {y:.1f}h{w * .84:.1f}l{-w * .12:.1f} {w * .62:.1f}h{-w * .6:.1f}z" fill="{fill}" stroke="{fill}" stroke-width="{w * .26:.1f}" stroke-linejoin="round"/>'
+            f'<rect x="{x - w * .34:.1f}" y="{y + w * .62:.1f}" width="{w * .68:.1f}" height="{w * 1.35:.1f}" rx="{w * .34:.1f}" fill="none" stroke="{fill}" stroke-width="{w * .24:.1f}"/>')
 
 
 def jar(name, form='large'):
@@ -99,12 +93,12 @@ def jar(name, form='large'):
     if form == 'small':
         inside = sprout(500, 860, 4.6, '#ffffff')
     elif form == 'medium':
-        lid += zipper(147, 340, 684, 4, 50, '#ffffff', 0)
+        lid += pull(512, 228, 92, '#ffffff')
         inside = (f'<rect x="84" y="432" width="856" height="404" rx="76" fill="{dark}"/>'
                   + text(name.upper(), 512, 634, 720, 262, '#ffffff'))
     else:
-        lid += zipper(147, 338, 638, 6, 33, '#ffffff', 58)
-        inside = (sprout(506, 640, 2.7, '#ffffff')
+        lid += '<rect x="336" y="104" width="352" height="26" rx="13" fill="#ffffff" fill-opacity=".28"/>' + pull(512, 232, 86, '#ffffff')
+        inside = (sprout(506, 640, 2.0, '#ffffff')
                   + '<path d="M246 484C246 420 290 392 334 372" stroke="#ffffff" stroke-opacity=".6" stroke-width="30" stroke-linecap="round" fill="none"/>'
                   + f'<rect x="136" y="612" width="752" height="244" rx="50" fill="{dark}"/>'
                   + text(name.upper(), 512, 734, 620, 146, '#ffffff'))
@@ -119,7 +113,7 @@ def app():
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa878"/><stop offset="1" stop-color="#065a42"/></linearGradient></defs>
 <path d="{squircle(512, 512, 412)}" fill="url(#g)"/>
 <g transform="translate(512 512) scale(.64) translate(-512 -508)"><path d="{JAR}" fill="#ffffff"/><rect x="300" y="72" width="424" height="140" rx="50" fill="#ffffff"/>
-{sprout(500, 852, 4.5, '#0b6b4e')}{zipper(142, 350, 640, 5, 36, '#0b6b4e', 60, '#0b6b4e')}</g>
+{sprout(502, 852, 3.9, '#0b6b4e')}{pull(512, 236, 92, '#0b6b4e')}</g>
 </svg>'''
 
 
@@ -153,7 +147,7 @@ if __name__ == '__main__':
     for n in (32, 128, 256):
         of(n).save(OUT / f'{n}x{n}.png')
     (ROOT / 'ui' / 'mark.svg').write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 66 664 884"><path d="{JAR}" fill="currentColor"/><rect x="300" y="72" width="424" height="140" rx="50" fill="currentColor"/>{sprout(500, 852, 4.5, "var(--surface, #fff)")}</svg>')
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 66 664 884"><path d="{JAR}" fill="currentColor"/><rect x="300" y="72" width="424" height="140" rx="50" fill="currentColor"/>{sprout(502, 852, 3.9, "var(--surface, #fff)")}{pull(512, 236, 92, "var(--surface, #fff)")}</svg>')
 
     svgs, pack, lists = fresh(HERE / 'pack'), fresh(OUT / 'pack'), fresh(ROOT / 'ui' / 'pack')
     for name in COLORS:
