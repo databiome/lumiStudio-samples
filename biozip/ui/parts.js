@@ -54,7 +54,7 @@ export function icon(name, size = 18) {
 
 let families = {};
 /** A file as the list shows it: archives as the jar of their format, the rest as lines. */
-export function kindIcon(name, kind, size = 18) {
+export function kindIcon(name, kind, size = 24) {
   const ext = /^\d{3}$/.test(name.slice(-3)) && name.at(-4) === '.' ? '001' : name.slice(name.lastIndexOf('.') + 1).toLowerCase();
   if (kind || !Object.hasOwn(families, ext)) return icon(fileIcon(name, kind), size);
   return h('img', { src: `pack/${size < 30 ? `_${families[ext]}` : ext}.svg`, width: size, height: size, alt: '', draggable: 'false' });
@@ -67,7 +67,7 @@ export async function loadMark() {
 }
 export function mark(size) {
   const m = document.importNode(markSource, true);
-  m.setAttribute('width', size * .75);
+  m.setAttribute('width', size);
   m.setAttribute('height', size);
   m.setAttribute('aria-hidden', 'true');
   return m;

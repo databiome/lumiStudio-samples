@@ -68,7 +68,9 @@ def squircle(cx, cy, r, n=5.0, steps=180):
     return 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'Z'
 
 
-JAR = 'M352 236H672V268C672 304 836 316 836 452V812Q836 944 704 944H320Q188 944 188 812V452C188 316 352 304 352 268Z'
+# all of it lies within 72..952 both ways, and the icons are cut there: as large as a square lets them be
+BOX = '68 68 888 888'
+JAR = 'M320 236H704V262C704 300 924 318 924 470V806Q924 952 778 952H246Q100 952 100 806V470C100 318 320 300 320 262Z'
 
 
 def sprout(cx, base, s, fill):
@@ -95,22 +97,22 @@ def pull(x, y, w, tilt, line, fill, edge, head=None):
 def jar(name, form='large'):
     """form: large (128 and up), medium (24-64, mostly the label), small (up to 20 and lists, no letters)"""
     light, color, dark = COLORS[name]
-    lid = f'<rect x="300" y="72" width="424" height="140" rx="50" fill="{dark}"/>'
-    collar = f'<path d="M352 190H672V262Q672 282 652 282H372Q352 282 352 262Z" fill="{dark}"/>'
+    lid = f'<rect x="264" y="72" width="496" height="140" rx="50" fill="{dark}"/>'
+    collar = f'<path d="M320 190H704V262Q704 282 684 282H340Q320 282 320 262Z" fill="{dark}"/>'
     glass = f'<path d="{JAR}" fill="url(#g)"/>'
     if form == 'small':
-        inside = sprout(500, 860, 4.6, '#ffffff')
+        inside = sprout(497, 872, 5.2, '#ffffff')
     elif form == 'medium':
-        inside = (collar + pull(440, 246, 128, 32, 34, '#ffffff', dark)
-                  + f'<rect x="84" y="468" width="856" height="404" rx="76" fill="{dark}"/>'
-                  + text(name.upper(), 512, 670, 720, 262, '#ffffff'))
+        inside = (collar + pull(414, 246, 132, 32, 34, '#ffffff', dark)
+                  + f'<rect x="72" y="446" width="880" height="432" rx="80" fill="{dark}"/>'
+                  + text(name.upper(), 512, 662, 780, 296, '#ffffff'))
     else:
-        inside = (collar + '<rect x="336" y="104" width="352" height="26" rx="13" fill="#ffffff" fill-opacity=".28"/>'
-                  + sprout(628, 640, 2.3, '#ffffff')
-                  + f'<rect x="136" y="612" width="752" height="244" rx="50" fill="{dark}"/>'
-                  + text(name.upper(), 512, 734, 620, 146, '#ffffff')
-                  + pull(436, 252, 122, 32, 34, 'url(#m)', dark, '#ffffff'))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+        inside = (collar + '<rect x="306" y="104" width="412" height="26" rx="13" fill="#ffffff" fill-opacity=".28"/>'
+                  + sprout(662, 630, 2.55, '#ffffff')
+                  + f'<rect x="72" y="594" width="880" height="276" rx="56" fill="{dark}"/>'
+                  + text(name.upper(), 512, 732, 760, 176, '#ffffff')
+                  + pull(412, 252, 132, 34, 36, 'url(#m)', dark, '#ffffff'))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{BOX}">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{light}"/><stop offset=".62" stop-color="{color}"/><stop offset="1" stop-color="{color}"/></linearGradient>
 <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dce4"/></linearGradient></defs>
 {glass}{lid}{inside}
@@ -119,15 +121,16 @@ def jar(name, form='large'):
 
 def emblem(body, on):
     """the jar in one colour, for the program itself"""
-    return (f'<path d="{JAR}" fill="{body}"/><rect x="300" y="72" width="424" height="150" rx="50" fill="{body}"/><rect x="352" y="190" width="320" height="80" fill="{body}"/>'
-            + sprout(590, 852, 3.5, on) + pull(436, 246, 124, 32, 30, on, body))
+    return (f'<path d="{JAR}" fill="{body}"/><rect x="264" y="72" width="496" height="150" rx="50" fill="{body}"/><rect x="320" y="190" width="384" height="80" fill="{body}"/>'
+            + sprout(612, 862, 3.8, on) + pull(412, 246, 136, 32, 32, on, body))
 
 
-def app():
+def app(reach=508):
+    """reach: half the tile's side. macOS wants a margin (412 of 512) round every program's icon; elsewhere it fills the square."""
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa878"/><stop offset="1" stop-color="#065a42"/></linearGradient></defs>
-<path d="{squircle(512, 512, 412)}" fill="url(#g)"/>
-<g transform="translate(512 512) scale(.68) translate(-512 -508)">{emblem('#ffffff', '#0b6b4e')}</g>
+<path d="{squircle(512, 512, reach)}" fill="url(#g)"/>
+<g transform="translate(512 512) scale({reach / 512 * .76:.3f}) translate(-512 -512)">{emblem('#ffffff', '#0b6b4e')}</g>
 </svg>'''
 
 
@@ -157,11 +160,11 @@ if __name__ == '__main__':
     of = lambda n: png(app(), n)
     of(1024).save(OUT / 'icon.png')
     ico(OUT / 'icon.ico', of)
-    icns(OUT / 'icon.icns', of, (16, 32, 64, 128, 256, 512, 1024))
+    icns(OUT / 'icon.icns', lambda n: png(app(412), n), (16, 32, 64, 128, 256, 512, 1024))
     for n in (32, 128, 256):
         of(n).save(OUT / f'{n}x{n}.png')
     (ROOT / 'ui' / 'mark.svg').write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 66 664 884">{emblem("currentColor", "var(--surface, #fff)")}</svg>')
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{BOX}">{emblem("currentColor", "var(--surface, #fff)")}</svg>')
 
     svgs, pack, lists = fresh(HERE / 'pack'), fresh(OUT / 'pack'), fresh(ROOT / 'ui' / 'pack')
     for name in COLORS:

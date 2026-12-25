@@ -93,6 +93,15 @@ mod windows {
     fn gone(r: io::Result<()>) -> io::Result<()> {
         r.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
     }
+    /// Explorer keeps icons it has once read: ask it to read them again.
+    fn refresh() {
+        #[link(name = "shell32")]
+        extern "system" {
+            fn SHChangeNotify(event: i32, flags: u32, a: *const u8, b: *const u8);
+        }
+        const ASSOCIATIONS: i32 = 0x0800_0000;
+        unsafe { SHChangeNotify(ASSOCIATIONS, 0, std::ptr::null(), std::ptr::null()) };
+    }
     /// Until 0.1.1 the program was called Ziome. What was switched on there goes on under the new name.
     pub fn take_over() -> io::Result<()> {
         let c = classes()?;
@@ -101,6 +110,14 @@ mod windows {
         let ours = files_on();
         if menu || files {
             return set(menu || menu_on(), if files { &EXTENSIONS } else { &ours });
+        }
+        // a new version may bring new icons under the old names
+        if !ours.is_empty() {
+            let (k, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey("Software\\BioZip")?;
+            if k.get_value::<String, _>("Icons").ok().as_deref() != Some(env!("CARGO_PKG_VERSION")) {
+                k.set_value("Icons", &env!("CARGO_PKG_VERSION"))?;
+                refresh();
+            }
         }
         // until 0.2.2 Windows' page of default programs was not told
         if !ours.is_empty() && RegKey::predef(HKEY_CURRENT_USER).open_subkey(CAPABILITIES).is_err() { capabilities(&ours) } else { Ok(()) }
@@ -142,11 +159,7 @@ mod windows {
         }
         capabilities(files)?;
         forget_ziome(&c)?;
-        #[link(name = "shell32")]
-        extern "system" {
-            fn SHChangeNotify(event: i32, flags: u32, a: *const u8, b: *const u8);
-        }
-        unsafe { SHChangeNotify(0x0800_0000, 0, std::ptr::null(), std::ptr::null()) };
+        refresh();
         Ok(())
     }
 }

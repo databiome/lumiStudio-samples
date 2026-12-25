@@ -105,7 +105,7 @@
   .form small, .hint { color: var(--text-soft); font-size: 12.5px; }
   .form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
   .form legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
-  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
   .types label { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; }
   .types label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
   .types input { margin: 0; flex: none; }
@@ -194,7 +194,7 @@
   .start .head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 4px; }
   .recent li { display: flex; align-items: center; border-radius: var(--radius); }
   .recent li:hover { background: var(--surface-high); }
-  .recent .open { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 8px 10px; border: 0; background: none; text-align: start; border-radius: var(--radius); }
+  .recent .open { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 8px 10px; border: 0; background: none; text-align: start; border-radius: var(--radius); }
   .recent .gone { opacity: .5; }
   .recent .forget { opacity: 0; }
   .recent li:hover .forget, .recent .forget:focus-visible { opacity: 1; }

@@ -138,7 +138,7 @@ const sure = (title, text, act, danger = true) => dialog({ title, body: h('p', n
 // ---- start --------------------------------------------------------------------------------------------------------
 
 function top(...middle) {
-  $('bar').replaceChildren(h('button', { class: 'brand', type: 'button', onclick: e => appMenu(e.currentTarget), 'aria-haspopup': 'menu' }, mark(24), 'BioZip'), ...middle.filter(Boolean));
+  $('bar').replaceChildren(h('button', { class: 'brand', type: 'button', onclick: e => appMenu(e.currentTarget), 'aria-haspopup': 'menu' }, mark(28), 'BioZip'), ...middle.filter(Boolean));
 }
 
 function appMenu(at) {
@@ -167,7 +167,7 @@ async function start() {
   const recent = h('section', null);
   const tool = (label, i, act) => button(label, act, { icon: i });
   $('view').replaceChildren(h('div', { class: 'start' }, h('div', null,
-    h('section', { class: 'zone' }, mark(64), h('h1', null, '압축 파일이나 압축할 파일을 여기에 놓으세요'),
+    h('section', { class: 'zone' }, mark(88), h('h1', null, '압축 파일이나 압축할 파일을 여기에 놓으세요'),
       h('p', { class: 'soft' }, 'ZIP, 7Z, RAR, ALZ, EGG, TAR, ISO 등을 엽니다'),
       h('div', { class: 'with' }, button('압축 파일 열기', choose, { kind: 'main big' }), button('새로 압축', () => compress([]), { kind: 'big' }))),
     recent,
@@ -184,7 +184,7 @@ async function drawRecent(at) {
     h('div', { class: 'head' }, h('h2', null, '최근 파일'), button('비우기', () => forget(), { kind: 'quiet' })),
     h('ul', { class: 'recent' }, all.slice(0, 8).map(f => h('li', null,
       h('button', { type: 'button', class: `open ${f.exists ? '' : 'gone'}`, title: f.path, disabled: !f.exists, onclick: () => open(f.path) },
-        kindIcon(f.name, 0, 32), h('span', { style: 'min-width:0' }, h('span', { class: 'cut', style: 'display:block' }, f.name), h('span', { class: 'cut hint', style: 'display:block' }, f.exists ? f.folder : '옮겼거나 지운 파일입니다')),
+        kindIcon(f.name, 0, 40), h('span', { style: 'min-width:0' }, h('span', { class: 'cut', style: 'display:block' }, f.name), h('span', { class: 'cut hint', style: 'display:block' }, f.exists ? f.folder : '옮겼거나 지운 파일입니다')),
         h('span', { class: 'hint' }, size(f.size))),
       h('span', { class: 'forget' }, button(`${f.name} 목록에서 빼기`, () => forget(f.path), { icon: 'close', kind: 'quiet icon' }))))));
 }
@@ -414,13 +414,13 @@ async function drawSide() {
   const look = h('div', { class: 'preview' });
   const turn = ++previews;
   if (!all.length) {
-    look.append(h('div', { class: 'center' }, h('div', null, kindIcon(shown.archive.name, 0, 56))));
+    look.append(h('div', { class: 'center' }, h('div', null, kindIcon(shown.archive.name, 0, 128))));
     side.replaceChildren(look, facts([['', a.name], ['형식', a.format], ['크기', size(a.size)], ['푼 크기', size(s.root.size)], ['항목', `${count(a.items.length)}개`], ['설명', a.comment]]));
   } else if (!n) {
-    look.append(h('div', { class: 'center' }, icon('copies', 56)));
+    look.append(h('div', { class: 'center' }, icon('copies', 128)));
     side.replaceChildren(look, facts([['', `${count(all.length)}개 선택`], ['크기', size(all.reduce((t, x) => t + (x.size ?? 0), 0))]]));
   } else {
-    look.append(h('div', { class: 'center' }, kindIcon(n.name, n.kind, 56)));
+    look.append(h('div', { class: 'center' }, kindIcon(n.name, n.kind, 128)));
     side.replaceChildren(look, facts([['', n.name], ['크기', size(n.size)], ['압축 크기', n.packed ? `${size(n.packed)}${n.size ? ` (${Math.round(n.packed / n.size * 100)}%)` : ''}` : ''],
       ['날짜', date(n.modified)], ['방식', n.method], ['CRC-32', n.crc], ['설명', n.comment], ['항목', n.kind === 1 ? `${count(n.children.size)}개` : '']]));
     if (n.kind !== 0) return;
@@ -466,7 +466,7 @@ async function viewer() {
   const load = async () => {
     n = shown.rows[shown.at];
     body.closest('dialog').querySelector('h2').textContent = n.name;
-    body.replaceChildren(h('div', { class: 'center' }, kindIcon(n.name, n.kind, 56)));
+    body.replaceChildren(h('div', { class: 'center' }, kindIcon(n.name, n.kind, 128)));
     const r = await job('preview', { index: n.index, large: true }, '크게 보기', { quiet: true, silent: true });
     if (r && shown.rows[shown.at] === n) body.replaceChildren(view(r.value));
   };
@@ -766,7 +766,7 @@ function fileTypes() {
   };
   return { chosen, view: [
     h('p', { class: 'hint' }, 'BioZip으로 열고 아이콘도 바꿀 확장자를 고르세요. 기본 앱 지정은 Windows 설정에서 직접 하셔야 합니다.'),
-    h('div', { class: 'types' }, all.map((e, i) => h('label', null, boxes[i], kindIcon(`a.${e}`, 0, 32), h('span', null, e.toUpperCase(), used[i])))),
+    h('div', { class: 'types' }, all.map((e, i) => h('label', null, boxes[i], kindIcon(`a.${e}`, 0, 40), h('span', null, e.toUpperCase(), used[i])))),
     h('div', { class: 'with' }, button('모두 선택', () => every(true)), button('모두 해제', () => every(false)), button('등록하고 기본 앱 설정 열기', go, { kind: 'main' })),
     h('p', { class: 'hint' }, "열린 Windows 설정에서 확장자를 누르고 BioZip을 고르면 아이콘이 바뀝니다. BioZip 화면이 바로 나오지 않으면 앱 목록에서 BioZip을 찾으세요."),
   ] };
