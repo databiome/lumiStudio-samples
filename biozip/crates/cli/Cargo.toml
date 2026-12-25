@@ -1,0 +1,17 @@
+[package]
+name = "biozip-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "biozip-cli"
+path = "src/main.rs"
+
+# Speaks the language of the original project's tests/run.py
+[[bin]]
+name = "enginetest"
+path = "src/enginetest.rs"
+
+[dependencies]
+biozip-core = { path = "../core" }

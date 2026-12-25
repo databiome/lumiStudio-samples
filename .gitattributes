@@ -6,8 +6,8 @@ lumiZip/tests/data/alzip/*.json text
 lumiZip/tests/data/locked/* binary
 lumiZip/tests/data/locked/*.md text -binary
 lumiZip/tests/data/locked/*.json text -binary
-ziome/tests/data/** binary
-ziome/tests/data/**/*.md text -binary
-ziome/tests/data/**/*.json text -binary
+biozip/tests/data/** binary
+biozip/tests/data/**/*.md text -binary
+biozip/tests/data/**/*.json text -binary
 *.woff2 binary
 *.icns binary
