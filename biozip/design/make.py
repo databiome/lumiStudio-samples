@@ -79,41 +79,55 @@ def sprout(cx, base, s, fill):
             f'<path d="M{p(0, 40)}C{p(-4, 70)} {p(-28, 84)} {p(-56, 80)}C{p(-54, 50)} {p(-32, 32)} {p(0, 40)}Z" fill="{fill}"/>')
 
 
-def pull(x, y, w, fill):
-    """the sign of an archive: a zipper's head on the jar's neck, its ring hanging down"""
-    return (f'<path d="M{x - w * .42:.1f} {y:.1f}h{w * .84:.1f}l{-w * .12:.1f} {w * .62:.1f}h{-w * .6:.1f}z" fill="{fill}" stroke="{fill}" stroke-width="{w * .26:.1f}" stroke-linejoin="round"/>'
-            f'<rect x="{x - w * .34:.1f}" y="{y + w * .62:.1f}" width="{w * .68:.1f}" height="{w * 1.35:.1f}" rx="{w * .34:.1f}" fill="none" stroke="{fill}" stroke-width="{w * .24:.1f}"/>')
+def pull(x, y, w, tilt, line, fill, edge, head=None):
+    """the sign of an archive: a zipper's pull on the jar's neck, caught as it swings"""
+    end = w * 2
+    tab = (f'M{-w * .3:.1f} 0H{w * .3:.1f}Q{w * .42:.1f} 0 {w * .44:.1f} {w * .14:.1f}L{w * .56:.1f} {end - w * .5:.1f}Q{w * .6:.1f} {end:.1f} {w * .1:.1f} {end:.1f}'
+           f'H{-w * .1:.1f}Q{-w * .6:.1f} {end:.1f} {-w * .56:.1f} {end - w * .5:.1f}L{-w * .44:.1f} {w * .14:.1f}Q{-w * .42:.1f} 0 {-w * .3:.1f} 0Z')
+    r = w * .19
+    hole = f'M{-r:.1f} {end - w * .6:.1f}a{r:.1f} {r:.1f} 0 1 0 {2 * r:.1f} 0V{w * .75:.1f}a{r:.1f} {r:.1f} 0 1 0 {-2 * r:.1f} 0Z'
+    top = f'x="{x - w * .6:.1f}" y="{y - w * .42:.1f}" width="{w * 1.2:.1f}" height="{w * .84:.1f}" rx="{w * .24:.1f}"'
+    swing = f'transform="translate({x} {y + w * .1:.1f}) rotate({tilt})"'
+    return (f'<g fill="{edge}" stroke="{edge}" stroke-width="{line}" stroke-linejoin="round"><path {swing} d="{tab}"/><rect {top}/></g>'
+            f'<path {swing} fill="{fill}" fill-rule="evenodd" d="{tab}{hole}"/><rect {top} fill="{head or fill}"/>')
 
 
 def jar(name, form='large'):
     """form: large (128 and up), medium (24-64, mostly the label), small (up to 20 and lists, no letters)"""
     light, color, dark = COLORS[name]
-    lid = f'<rect x="300" y="72" width="424" height="150" rx="52" fill="{dark}"/>'
+    lid = f'<rect x="300" y="72" width="424" height="140" rx="50" fill="{dark}"/>'
+    collar = f'<path d="M352 190H672V262Q672 282 652 282H372Q352 282 352 262Z" fill="{dark}"/>'
     glass = f'<path d="{JAR}" fill="url(#g)"/>'
     if form == 'small':
         inside = sprout(500, 860, 4.6, '#ffffff')
     elif form == 'medium':
-        lid += pull(512, 228, 92, '#ffffff')
-        inside = (f'<rect x="84" y="432" width="856" height="404" rx="76" fill="{dark}"/>'
-                  + text(name.upper(), 512, 634, 720, 262, '#ffffff'))
+        inside = (collar + pull(440, 246, 128, 32, 34, '#ffffff', dark)
+                  + f'<rect x="84" y="468" width="856" height="404" rx="76" fill="{dark}"/>'
+                  + text(name.upper(), 512, 670, 720, 262, '#ffffff'))
     else:
-        lid += '<rect x="336" y="104" width="352" height="26" rx="13" fill="#ffffff" fill-opacity=".28"/>' + pull(512, 232, 86, '#ffffff')
-        inside = (sprout(506, 640, 2.0, '#ffffff')
-                  + '<path d="M246 484C246 420 290 392 334 372" stroke="#ffffff" stroke-opacity=".6" stroke-width="30" stroke-linecap="round" fill="none"/>'
+        inside = (collar + '<rect x="336" y="104" width="352" height="26" rx="13" fill="#ffffff" fill-opacity=".28"/>'
+                  + sprout(628, 640, 2.3, '#ffffff')
                   + f'<rect x="136" y="612" width="752" height="244" rx="50" fill="{dark}"/>'
-                  + text(name.upper(), 512, 734, 620, 146, '#ffffff'))
+                  + text(name.upper(), 512, 734, 620, 146, '#ffffff')
+                  + pull(436, 252, 122, 32, 34, 'url(#m)', dark, '#ffffff'))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{light}"/><stop offset=".62" stop-color="{color}"/><stop offset="1" stop-color="{color}"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{light}"/><stop offset=".62" stop-color="{color}"/><stop offset="1" stop-color="{color}"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dce4"/></linearGradient></defs>
 {glass}{lid}{inside}
 </svg>'''
+
+
+def emblem(body, on):
+    """the jar in one colour, for the program itself"""
+    return (f'<path d="{JAR}" fill="{body}"/><rect x="300" y="72" width="424" height="150" rx="50" fill="{body}"/><rect x="352" y="190" width="320" height="80" fill="{body}"/>'
+            + sprout(590, 852, 3.5, on) + pull(436, 246, 124, 32, 30, on, body))
 
 
 def app():
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa878"/><stop offset="1" stop-color="#065a42"/></linearGradient></defs>
 <path d="{squircle(512, 512, 412)}" fill="url(#g)"/>
-<g transform="translate(512 512) scale(.64) translate(-512 -508)"><path d="{JAR}" fill="#ffffff"/><rect x="300" y="72" width="424" height="140" rx="50" fill="#ffffff"/>
-{sprout(502, 852, 3.9, '#0b6b4e')}{pull(512, 236, 92, '#0b6b4e')}</g>
+<g transform="translate(512 512) scale(.68) translate(-512 -508)">{emblem('#ffffff', '#0b6b4e')}</g>
 </svg>'''
 
 
@@ -147,7 +161,7 @@ if __name__ == '__main__':
     for n in (32, 128, 256):
         of(n).save(OUT / f'{n}x{n}.png')
     (ROOT / 'ui' / 'mark.svg').write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 66 664 884"><path d="{JAR}" fill="currentColor"/><rect x="300" y="72" width="424" height="140" rx="50" fill="currentColor"/>{sprout(502, 852, 3.9, "var(--surface, #fff)")}{pull(512, 236, 92, "var(--surface, #fff)")}</svg>')
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 66 664 884">{emblem("currentColor", "var(--surface, #fff)")}</svg>')
 
     svgs, pack, lists = fresh(HERE / 'pack'), fresh(OUT / 'pack'), fresh(ROOT / 'ui' / 'pack')
     for name in COLORS:
