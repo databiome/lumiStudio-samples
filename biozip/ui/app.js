@@ -740,10 +740,44 @@ async function duplicates() {
 
 // ---- settings -----------------------------------------------------------------------------------------------------
 
+async function register(menu, files) {
+  try { env.integration = await invoke('integrate', { menu, files }); return true; } catch (e) { toast(`Windows에 등록하지 못했습니다: ${e}`); }
+}
+/** Which formats BioZip offers itself for, and the way to the page where Windows lets the user choose it. */
+function fileTypes() {
+  const { all, files, defaults } = env.integration;
+  const boxes = all.map(e => h('input', { type: 'checkbox', value: e, checked: files.includes(e) }));
+  const used = all.map(() => h('small', null));
+  const chosen = () => boxes.filter(b => b.checked).map(b => b.value);
+  const mark = defaults => all.forEach((e, i) => { used[i].textContent = defaults.includes(e) ? '사용 중' : ''; });
+  const every = on => boxes.forEach(b => { b.checked = on; });
+  mark(defaults);
+  // back from Windows' page: show what was chosen there
+  const back = async () => {
+    if (!boxes[0].isConnected) return removeEventListener('focus', back);
+    env.integration = await invoke('integration');
+    mark(env.integration.defaults);
+  };
+  addEventListener('focus', back);
+  const go = async () => {
+    if (!chosen().length) return toast('아이콘을 바꿀 확장자를 먼저 고르세요.');
+    if (!await register(env.integration.menu, chosen())) return;
+    try { await invoke('default_apps'); } catch (e) { toast(`Windows 설정을 열지 못했습니다: ${e}`); }
+  };
+  return { chosen, view: [
+    h('p', { class: 'hint' }, 'BioZip으로 열고 아이콘도 바꿀 확장자를 고르세요. 기본 앱 지정은 Windows 설정에서 직접 하셔야 합니다.'),
+    h('div', { class: 'types' }, all.map((e, i) => h('label', null, boxes[i], kindIcon(`a.${e}`, 0, 32), h('span', null, e.toUpperCase(), used[i])))),
+    h('div', { class: 'with' }, button('모두 선택', () => every(true)), button('모두 해제', () => every(false)), button('등록하고 기본 앱 설정 열기', go, { kind: 'main' })),
+    h('p', { class: 'hint' }, "열린 Windows 설정에서 확장자를 누르고 BioZip을 고르면 아이콘이 바뀝니다. BioZip 화면이 바로 나오지 않으면 앱 목록에서 BioZip을 찾으세요."),
+  ] };
+}
 async function options() {
   const s = settings, folder = h('input', { class: 'field', name: 'storeFolder', value: s.storeFolder, placeholder: '보관할 폴더 옆' });
   const group = (name, ...c) => h('fieldset', null, h('legend', null, name), c);
+  if (env.integration) env.integration = await invoke('integration');
+  const types = env.integration && fileTypes();
   const f = h('form', { class: 'form' },
+    types && group('파일 연결과 아이콘', types.view),
     group('화면', line('색상', choice('theme', [['auto', '시스템 설정에 따름'], ['light', '밝게'], ['dark', '어둡게']], s.theme)), check('새 버전이 있으면 알리기', 'checkUpdates', s.checkUpdates)),
     group('압축 풀기', line('폴더 만들기', choice('target', [['auto', '필요할 때만'], ['name', '항상'], ['here', '만들지 않기']], s.target)), line('같은 이름이 있으면', choice('onConflict', CONFLICTS, s.onConflict)),
       check('내용이 같은 파일은 건너뛰기', 'skipSame', s.skipSame), check('다 풀면 폴더 열기', 'openAfter', s.openAfter), check('다 풀면 압축 파일을 휴지통으로 옮기기', 'deleteAfter', s.deleteAfter)),
@@ -751,13 +785,11 @@ async function options() {
       line('링크', choice('links', [['keep', mac() ? '링크로 담기' : '링크로 담기 (Windows에서는 빼기)'], ['skip', '빼기'], ['follow', '따라가서 내용 담기']], s.links)), check('.gitignore에 적힌 파일 빼기', 'gitignore', s.gitignore),
       check('ZIP 파일 이름을 유니코드로 저장', 'utf8', s.utf8, '아주 오래된 프로그램에서 한글 이름이 깨질 때만 끄세요.'), check('압축한 뒤 테스트', 'testAfter', s.testAfter)),
     group('폴더 보관', line('위치', folder, button('찾아보기', async () => { const p = await files.open({ directory: true }); if (p) folder.value = p; }))),
-    env.integration && group('Windows', check('탐색기 오른쪽 단추 메뉴에 넣기', 'menu', env.integration.menu, 'Windows 11에서는 추가 옵션 표시를 누르면 나옵니다.'), check('압축 파일의 연결 프로그램 목록에 넣기', 'files', env.integration.files)));
+    env.integration && group('Windows 탐색기', check('오른쪽 단추 메뉴에 넣기', 'menu', env.integration.menu, 'Windows 11에서는 추가 옵션 표시를 누르면 나옵니다.')));
   const v = await dialog({ title: '환경 설정', body: f, buttons: [['취소', null], ['저장', () => read(f), 'main']] });
   if (!v) return;
-  if (env.integration && (v.menu !== env.integration.menu || v.files !== env.integration.files)) {
-    try { env.integration = await invoke('integrate', { menu: v.menu, files: v.files }); } catch (e) { toast(`Windows에 등록하지 못했습니다: ${e}`); }
-  }
-  delete v.menu; delete v.files;
+  if (env.integration && (v.menu !== env.integration.menu || `${types.chosen()}` !== `${env.integration.files}`)) await register(v.menu, types.chosen());
+  delete v.menu;
   Object.assign(settings, v);
   save();
   theme();

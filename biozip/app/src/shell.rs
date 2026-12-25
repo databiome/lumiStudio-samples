@@ -10,6 +10,7 @@ mod windows {
 
     /// each format has a type of its own, so that each has its own icon
     const TYPE: &str = "BioZip.";
+    const CAPABILITIES: &str = "Software\\BioZip\\Capabilities";
     pub const EXTENSIONS: [&str; 18] = [
         "zip", "7z", "rar", "alz", "egg", "tar", "tgz", "gz", "txz", "xz", "tzst", "zst", "tbz", "bz2", "cab", "iso", "deb", "rpm",
     ];
@@ -48,8 +49,46 @@ mod windows {
     pub fn menu_on() -> bool {
         classes().and_then(|c| c.open_subkey("*\\shell\\BioZip.3compress")).is_ok()
     }
-    pub fn files_on() -> bool {
-        classes().and_then(|c| c.open_subkey(format!("{TYPE}zip"))).is_ok()
+    /// the formats BioZip offers itself for
+    pub fn files_on() -> Vec<&'static str> {
+        let Ok(c) = classes() else { return vec![] };
+        EXTENSIONS.into_iter().filter(|e| c.open_subkey(format!("{TYPE}{e}")).is_ok()).collect()
+    }
+    /// those that a double click opens with BioZip, which so also show its icons
+    pub fn defaults() -> Vec<&'static str> {
+        #[link(name = "shlwapi")]
+        extern "system" {
+            fn AssocQueryStringW(flags: u32, what: i32, of: *const u16, extra: *const u16, out: *mut u16, length: *mut u32) -> i32;
+        }
+        const PROGID: i32 = 20;
+        EXTENSIONS
+            .into_iter()
+            .filter(|e| {
+                let of: Vec<u16> = format!(".{e}").encode_utf16().chain([0]).collect();
+                let (mut out, mut length) = ([0u16; 260], 260u32);
+                let r = unsafe { AssocQueryStringW(0, PROGID, of.as_ptr(), std::ptr::null(), out.as_mut_ptr(), &mut length) };
+                let end = out.iter().position(|c| *c == 0).unwrap_or(0);
+                r == 0 && String::from_utf16_lossy(&out[..end]) == format!("{TYPE}{e}")
+            })
+            .collect()
+    }
+    /// What Windows' page of default programs reads, so that BioZip has its own list of formats there.
+    fn capabilities(files: &[&str]) -> io::Result<()> {
+        let user = RegKey::predef(HKEY_CURRENT_USER);
+        let (programs, _) = user.create_subkey("Software\\RegisteredApplications")?;
+        gone(user.delete_subkey_all(CAPABILITIES))?;
+        if files.is_empty() {
+            return gone(programs.delete_value("BioZip"));
+        }
+        let (k, _) = user.create_subkey(CAPABILITIES)?;
+        k.set_value("ApplicationName", &"BioZip")?;
+        k.set_value("ApplicationDescription", &"압축 파일을 만들고 풉니다")?;
+        k.set_value("ApplicationIcon", &format!("\"{}\",0", exe()?))?;
+        let (types, _) = k.create_subkey("FileAssociations")?;
+        for e in files {
+            types.set_value(format!(".{e}"), &format!("{TYPE}{e}"))?;
+        }
+        programs.set_value("BioZip", &CAPABILITIES)
     }
     fn gone(r: io::Result<()>) -> io::Result<()> {
         r.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
@@ -59,7 +98,12 @@ mod windows {
         let c = classes()?;
         let on = |k: &str| c.open_subkey(k).is_ok();
         let (menu, files) = (on("*\\shell\\Ziome.3compress"), on("Ziome.zip") || on("Ziome.Archive"));
-        if menu || files { set(menu || menu_on(), files || files_on()) } else { Ok(()) }
+        let ours = files_on();
+        if menu || files {
+            return set(menu || menu_on(), if files { &EXTENSIONS } else { &ours });
+        }
+        // until 0.2.2 Windows' page of default programs was not told
+        if !ours.is_empty() && RegKey::predef(HKEY_CURRENT_USER).open_subkey(CAPABILITIES).is_err() { capabilities(&ours) } else { Ok(()) }
     }
     fn forget_ziome(c: &RegKey) -> io::Result<()> {
         for (place, ..) in places() {
@@ -74,7 +118,7 @@ mod windows {
         }
         Ok(())
     }
-    pub fn set(menu: bool, files: bool) -> io::Result<()> {
+    pub fn set(menu: bool, files: &[&str]) -> io::Result<()> {
         let c = classes()?;
         for (place, caption, switch, argument) in places() {
             if menu { verb(&place, caption, switch, argument)? } else { gone(c.delete_subkey_all(&place))? }
@@ -85,7 +129,7 @@ mod windows {
             let name = format!("{TYPE}{e}");
             // offered beside the others; which one opens a double click is the user's choice in Windows' settings
             let (k, _) = c.create_subkey(format!(".{e}\\OpenWithProgids"))?;
-            if files {
+            if files.contains(&e) {
                 let (t, _) = c.create_subkey(&name)?;
                 t.set_value("", &format!("{} 압축 파일", e.to_uppercase()))?;
                 t.create_subkey("DefaultIcon")?.0.set_value("", &format!("\"{}\"", pack.join(format!("{e}.ico")).display()))?;
@@ -96,6 +140,7 @@ mod windows {
                 gone(k.delete_value(&name))?;
             }
         }
+        capabilities(files)?;
         forget_ziome(&c)?;
         #[link(name = "shell32")]
         extern "system" {
@@ -108,14 +153,14 @@ mod windows {
 
 pub fn state() -> Value {
     #[cfg(windows)]
-    return json!({ "menu": windows::menu_on(), "files": windows::files_on() });
+    return json!({ "menu": windows::menu_on(), "files": windows::files_on(), "defaults": windows::defaults(), "all": windows::EXTENSIONS });
     #[cfg(not(windows))]
     json!(null)
 }
 
-pub fn set(_menu: bool, _files: bool) -> std::io::Result<()> {
+pub fn set(_menu: bool, _files: &[String]) -> std::io::Result<()> {
     #[cfg(windows)]
-    windows::set(_menu, _files)?;
+    windows::set(_menu, &windows::EXTENSIONS.into_iter().filter(|e| _files.iter().any(|f| f == e)).collect::<Vec<_>>())?;
     Ok(())
 }
 
@@ -133,18 +178,31 @@ mod tests {
     fn types_have_their_icons() {
         let classes = RegKey::predef(HKEY_CURRENT_USER).create_subkey("Software\\Classes").unwrap().0;
         let icon = |e: &str| classes.open_subkey(format!("BioZip.{e}\\DefaultIcon")).and_then(|k| k.get_value::<String, _>(""));
-        super::set(true, true).unwrap();
+        let listed = || {
+            let k = RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\BioZip\\Capabilities\\FileAssociations");
+            k.map(|k| k.enum_values().count()).unwrap_or(0)
+        };
+        let all = super::windows::EXTENSIONS.map(String::from);
+        super::set(true, &all).unwrap();
         for e in super::windows::EXTENSIONS {
             assert!(icon(e).unwrap().ends_with(&format!("pack\\{e}.ico\"")));
         }
-        super::set(false, false).unwrap();
+        assert_eq!((super::windows::files_on().len(), listed()), (18, 18));
+        // only some of them
+        super::set(false, &["zip".into(), "alz".into(), "exe".into()]).unwrap();
+        assert_eq!((super::windows::files_on(), listed()), (vec!["zip", "alz"], 2));
+        assert!(icon("7z").is_err() && classes.open_subkey("BioZip.exe").is_err());
+        println!("opened by BioZip: {:?}", super::windows::defaults());
+        super::set(false, &[]).unwrap();
+        let programs = RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\RegisteredApplications").unwrap();
+        assert!(listed() == 0 && programs.get_raw_value("BioZip").is_err());
         // the old name's entries become ours, and go
         classes.create_subkey("*\\shell\\Ziome.3compress").unwrap();
         classes.create_subkey("Ziome.zip").unwrap();
         super::take_over();
         assert!(icon("zip").is_ok() && classes.open_subkey("*\\shell\\BioZip.3compress").is_ok());
         assert!(classes.open_subkey("*\\shell\\Ziome.3compress").is_err() && classes.open_subkey("Ziome.zip").is_err());
-        super::set(false, false).unwrap();
+        super::set(false, &[]).unwrap();
         for e in super::windows::EXTENSIONS {
             assert!(icon(e).is_err());
             let k = classes.open_subkey(format!(".{e}\\OpenWithProgids")).unwrap();

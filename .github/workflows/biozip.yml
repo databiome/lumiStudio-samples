@@ -91,7 +91,7 @@ jobs:
           b=target/${{ matrix.target }}/release/bundle
           case ${{ matrix.name }} in
             windows)
-              cargo test --release --target ${{ matrix.target }} -p biozip-app types_have_their_icons
+              cargo test --release --target ${{ matrix.target }} -p biozip-app types_have_their_icons -- --nocapture
               # installed quietly, the icons lie where the registration says
               powershell -Command "Start-Process -Wait (Get-Item $b/nsis/*.exe).FullName -ArgumentList '/S'"
               ls "$LOCALAPPDATA/BioZip" "$LOCALAPPDATA/BioZip/pack"

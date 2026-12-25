@@ -273,7 +273,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "biozip-app"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
  "biozip-core",
@@ -290,14 +290,14 @@ dependencies = [
 
 [[package]]
 name = "biozip-cli"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "biozip-core",
 ]
 
 [[package]]
 name = "biozip-core"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "aes 0.8.4",
  "bzip2",

@@ -573,9 +573,20 @@ fn visit(app: AppHandle, url: String) -> std::result::Result<(), String> {
 }
 
 #[tauri::command]
-fn integrate(menu: bool, files: bool) -> std::result::Result<Value, String> {
-    shell::set(menu, files).map_err(|e| e.to_string())?;
+fn integrate(menu: bool, files: Vec<String>) -> std::result::Result<Value, String> {
+    shell::set(menu, &files).map_err(|e| e.to_string())?;
     Ok(shell::state())
+}
+
+#[tauri::command]
+fn integration() -> Value {
+    shell::state()
+}
+
+/// Windows lets only the user choose what opens a file: its page for that, on BioZip's own list where Windows knows how.
+#[tauri::command]
+fn default_apps(app: AppHandle) -> std::result::Result<(), String> {
+    app.opener().open_url("ms-settings:defaultapps?registeredAppUser=BioZip", None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -600,7 +611,7 @@ fn main() {
         match a.strip_prefix("--") {
             Some(m) if ["extract", "extract-here", "compress", "store"].contains(&m) => mode = m.into(),
             Some("unregister") => {
-                let _ = shell::set(false, false);
+                let _ = shell::set(false, &[]);
                 return;
             }
             // macOS starts programs with -psn_...
@@ -612,7 +623,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Desk::default())
-        .invoke_handler(tauri::generate_handler![run_job, answer, control, startup, save_settings, look, suggest, unused, reveal, visit, integrate, new_window])
+        .invoke_handler(tauri::generate_handler![run_job, answer, control, startup, save_settings, look, suggest, unused, reveal, visit, integrate, integration, default_apps, new_window])
         .setup(move |app| {
             // until 0.1.1 the program was called Ziome: its settings and what it registered go on here
             if let Some(ours) = settings_file(app.handle()).filter(|p| !p.exists()) {
